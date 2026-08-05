@@ -4,9 +4,28 @@
 
 **仓库：** https://github.com/YwYAI/dgx-spark-manufacturing-guide
 
-> GitHub Pages 在国内可能打不开。国内访问请用 **阿里云 OSS + CDN**（见下方），或直接双击本地 HTML。
+> GitHub Pages 在国内可能打不开。国内优先试 **Gitee Pages**（免费、步骤少），要更稳再上 **阿里云 OSS + CDN**。
 
-## 国内 CDN（阿里云 OSS）部署
+## 国内访问：Gitee Pages（推荐先做）
+
+比阿里云省事：不用买 OSS/CDN，国内一般能打开。注意三点：
+
+1. Gitee 账号需**实名认证**才能开 Pages  
+2. 免费版**每次推送后**要到网页点一次「更新」  
+3. 仓库需可被访问（建议公开/开源）
+
+本地一键推送（先在网页新建同名空仓库）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/deploy-gitee-pages.ps1 -UserName 你的Gitee用户名
+```
+
+推送成功后打开：`https://gitee.com/你的用户名/dgx-spark-manufacturing-guide/pages`  
+选分支 `main`、目录 `/`，点「启动」。站点形如：
+
+`https://你的用户名.gitee.io/dgx-spark-manufacturing-guide/`
+
+## 国内 CDN（阿里云 OSS，要更稳再用）
 
 本机准备好阿里云 AccessKey 后，一键上传：
 
