@@ -1,5 +1,9 @@
 # NVIDIA DGX Spark 学习资料（含 0 基础保姆级）
 
+**在线阅读：** https://ywyai.github.io/dgx-spark-manufacturing-guide/
+
+**仓库：** https://github.com/YwYAI/dgx-spark-manufacturing-guide
+
 ## 你应该先打开哪个？
 
 | 你是谁 | 打开这个 |
