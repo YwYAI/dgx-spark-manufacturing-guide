@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>0基础保姆级｜企业内部知识库问答（最高频生产力）</title>
+<style>
+:root{--bg:#f6f4ef;--s:#fffcf8;--ink:#17191b;--mu:#5b646d;--ln:#d7d0c3;--a:#0a5c4b;--a2:#1a4a6e;--soft:#dceee8;--wbg:#fff3e0;--w:#8a4b08;--obg:#e7f5ec;--o:#1b5e3b;--cbg:#18202c;--cin:#e7eef7;--sb:300px;--serif:"Source Han Serif SC","Noto Serif SC","Songti SC",Georgia,serif;--sans:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;--mono:Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.7;background:radial-gradient(900px 480px at 0 0,#dff0ea,transparent 55%),var(--bg)}
+a{color:var(--a2)}.layout{display:grid;grid-template-columns:var(--sb) 1fr;min-height:100vh}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:1rem;border-right:1px solid var(--ln);background:rgba(255,252,248,.95)}
+nav .brand{font-family:var(--serif);font-weight:700;line-height:1.3}.meta{font-size:.74rem;color:var(--mu);margin:.3rem 0 .8rem}
+nav ol{list-style:none;padding:0;margin:0}nav a{display:block;padding:.26rem .4rem;border-radius:6px;text-decoration:none;color:var(--ink);font-size:.82rem}nav a:hover{background:var(--soft)}
+.back{display:inline-block;margin:.15rem 0;font-size:.78rem;border:1px solid var(--ln);border-radius:999px;padding:.2rem .5rem;background:var(--s);text-decoration:none}
+main{padding:1.5rem clamp(1rem,3vw,2.5rem) 3.5rem;max-width:880px}
+.hero{background:linear-gradient(145deg,#063d32,#0a5c4b 48%,#1a4a6e);color:#f3fbf8;border-radius:16px;padding:1.4rem;margin-bottom:1.2rem}
+.hero h1{font-family:var(--serif);font-size:clamp(1.3rem,2.5vw,1.8rem);margin:0 0 .45rem;line-height:1.25}
+h2{font-family:var(--serif);font-size:1.35rem;margin:2rem 0 .55rem;padding-top:.35rem;border-top:1px solid var(--ln)}
+h3{font-size:1.05rem;margin:1.1rem 0 .35rem;color:#0d3d34}
+.card{background:var(--s);border:1px solid var(--ln);border-radius:12px;padding:1rem;margin:.7rem 0}
+.call{border-radius:10px;padding:.8rem 1rem;margin:.85rem 0;border-left:4px solid var(--a);background:var(--soft)}
+.call.w{border-left-color:var(--w);background:var(--wbg)}.call.o{border-left-color:var(--o);background:var(--obg)}
+.step{display:grid;grid-template-columns:2.1rem 1fr;gap:.65rem;margin:.9rem 0;padding:.95rem;border:1px solid var(--ln);border-radius:12px;background:var(--s)}
+.n{width:2.1rem;height:2.1rem;border-radius:50%;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.see{background:#f0f4f8;border:1px dashed #9eb0c0;border-radius:8px;padding:.6rem .75rem;margin:.45rem 0;font-size:.92rem}
+.err{background:var(--wbg);border-radius:8px;padding:.6rem .75rem;margin:.45rem 0;font-size:.92rem}
+pre{background:var(--cbg);color:var(--cin);padding:.85rem 1rem;border-radius:10px;overflow-x:auto;font-size:.8rem}
+code{font-family:var(--mono);font-size:.86em;background:#ebe5db;padding:.05em .28em;border-radius:4px}pre code{background:0 0;padding:0;color:inherit}
+table{width:100%;border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;margin:.7rem 0;background:var(--s)}
+th,td{border:1px solid var(--ln);padding:.48rem .55rem;text-align:left;vertical-align:top;white-space:normal}th{background:#e8f2ee}
+.chk{list-style:none;padding:0}.chk li{position:relative;padding:.42rem .55rem .42rem 1.85rem;margin:.28rem 0;border:1px solid var(--ln);border-radius:8px;background:var(--s)}.chk li::before{content:"☐";position:absolute;left:.5rem;top:.38rem;color:var(--a)}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--ln);font-size:.82rem;color:var(--mu)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav{position:relative;height:auto;max-height:40vh;border-right:0;border-bottom:1px solid var(--ln)}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <a class="back" href="zero-basis-full-guide.html">← 先学0基础总教程</a>
+  <a class="back" href="index.html">资料总目录</a>
+  <div class="brand">知识库问答保姆级</div>
+  <div class="meta">企业最高频生产力 · 0基础</div>
+  <ol>
+    <li><a href="#why">1. 我们要做啥</a></li>
+    <li><a href="#before">2. 开始前检查</a></li>
+    <li><a href="#files">3. 准备文件（最关键）</a></li>
+    <li><a href="#install">4. 安装聊天系统</a></li>
+    <li><a href="#model">5. 下载模型</a></li>
+    <li><a href="#kb">6. 建知识库逐步点</a></li>
+    <li><a href="#ask">7. 正确提问方法</a></li>
+    <li><a href="#exam">8. 出考题验收</a></li>
+    <li><a href="#share">9. 给同事用</a></li>
+    <li><a href="#fix">10. 出错急救</a></li>
+    <li><a href="#14day">11. 14天计划</a></li>
+    <li><a href="#next">12. 下一步</a></li>
+  </ol>
+</nav>
+<main>
+<header class="hero">
+  <h1>企业内部知识库问答<br />0基础保姆级专题</h1>
+  <p>调研结论（已核查）：这是企业里<strong>最值得优先做、也最适合私有化</strong>的生产力 AI 应用之一（知识管理已是权威调研中的高频落地职能；客服/编程在一些榜单也很靠前）。详细可信度见 <a href="reliability-audit.html" style="color:#fff;text-decoration:underline">reliability-audit.html</a>。</p>
+  <p>本页假设你不会编程，只要会复制粘贴和点鼠标。若还没做过第1–3天热身，请先打开 <a href="zero-basis-full-guide.html" style="color:#fff;text-decoration:underline">0基础总教程</a>。</p>
+</header>
+
+<section id="why">
+  <h2>1. 我们要做啥（一分钟看懂）</h2>
+  <p><strong>目标：</strong>同事用浏览器问「报销要交什么」「某设备怎么开机检查」，系统根据<strong>你们上传的文件</strong>回答，并尽量说出依据哪份文件。</p>
+  <div class="card">
+    <p>像给新同事配了一个「永不下班、读过公司文件的助理」。</p>
+    <p>它不是万能的：文件没有写的内容，它不应瞎编——你要教会它「不知道就说不知道」。</p>
+  </div>
+</section>
+
+<section id="before">
+  <h2>2. 开始前检查（请逐项勾）</h2>
+  <ul class="chk">
+    <li>已完成 0基础总教程里：终端能开、<code>docker ps</code> 能运行</li>
+    <li>浏览器能打开网页</li>
+    <li>有一台能访问 Spark 的电脑</li>
+    <li>准备好 5–20 个非机密文件（下一章）</li>
+    <li>准备一张纸或 Excel：写下 10 个「标准问题」和你知道的正确答案位置</li>
+  </ul>
+</section>
+
+<section id="files">
+  <h2>3. 准备文件（成败的 80%）</h2>
+  <h3>3.1 第一批放什么（推荐）</h3>
+  <table>
+    <thead><tr><th>类型</th><th>例子</th><th>为什么先放</th></tr></thead>
+    <tbody>
+      <tr><td>行政 FAQ</td><td>请假、报销、门禁</td><td>容易验证，立刻有用</td></tr>
+      <tr><td>操作 SOP</td><td>开机检查、换型步骤</td><td>制造现场高频</td></tr>
+      <tr><td>报警说明</td><td>常见故障代码</td><td>减少反复问师傅</td></tr>
+      <tr><td>安全须知</td><td>EHS 必读</td><td>全员需要</td></tr>
+    </tbody>
+  </table>
+  <h3>3.2 不要第一批就放</h3>
+  <ul>
+    <li>工资、身份证扫描件</li>
+    <li>未公开配方、客户合同原件</li>
+    <li>密码表、证书私钥</li>
+    <li>扫描成图片、完全不能选中文字的 PDF（除非已做文字识别）</li>
+  </ul>
+  <h3>3.3 文件整理小技巧</h3>
+  <ol>
+    <li>建一个文件夹：<code>知识库-测试-v1</code></li>
+    <li>文件名写清楚：<code>差旅报销制度-2026版.pdf</code>，不要 <code>新建文档(3).pdf</code></li>
+    <li>同一制度只留最新版</li>
+  </ol>
+</section>
+
+<section id="install">
+  <h2>4. 安装聊天系统（若已装可跳过）</h2>
+  <p>在 Spark 终端执行：</p>
+<pre><code>docker pull ghcr.io/open-webui/open-webui:ollama
+
+docker run -d -p 8080:8080 --gpus=all \
+  -v open-webui:/app/backend/data \
+  -v open-webui-ollama:/root/.ollama \
+  --name open-webui ghcr.io/open-webui/open-webui:ollama</code></pre>
+  <div class="see">浏览器打开 <code>http://localhost:8080</code> 或 <code>http://Spark的IP:8080</code>，能登录。</div>
+  <div class="err">若提示名字已被占用：说明以前装过。执行 <code>docker start open-webui</code> 即可。</div>
+  <p class="call w">若用笔记本电脑 + NVIDIA Sync 官方远程方式，地址可能是 <code>http://localhost:12000</code>（官方端口），与本机 8080 是两套路径。</p>
+</section>
+
+<section id="model">
+  <h2>5. 下载模型（一步步点）</h2>
+  <div class="step"><div class="n">1</div><div>
+    <p>登录 Open WebUI 后，找到顶部或侧边的 <strong>Select a model / 选择模型</strong>。</p>
+  </div></div>
+  <div class="step"><div class="n">2</div><div>
+    <p>在搜索框输入一个模型名，例如：</p>
+    <ul>
+      <li>入门推荐：<code>gpt-oss:20b</code>（相对小，快）</li>
+      <li>或：<code>qwen3.6:latest</code>（以你界面能搜到的为准）</li>
+    </ul>
+    <p>点击 <strong>Pull / 下载 / 拉取</strong>。</p>
+    <div class="see">出现下载进度；完成后模型出现在列表里。</div>
+  </div></div>
+  <div class="step"><div class="n">3</div><div>
+    <p>选中该模型，发一句：<code>请用一句话回答：1+1等于几？</code></p>
+    <div class="see">能正常回答，说明模型可用。再进入知识库步骤。</div>
+  </div></div>
+</section>
+
+<section id="kb">
+  <h2>6. 建知识库（逐步点）</h2>
+
+  <h3 id="embedding">6.0 先换「中文嵌入模型」——这一步决定成败</h3>
+  <div class="call w">
+    <strong>这是本教程最容易被忽略、却最致命的一步。</strong>
+    Open WebUI 出厂默认的嵌入模型是 <code>all-MiniLM-L6-v2</code>，它是<strong>英文模型</strong>。
+    你用它索引中文制度和 SOP，检索会经常「找不到明明写着的内容」。很多人误以为是大模型笨，其实是这里没换。
+  </div>
+  <p><strong>嵌入模型是什么：</strong>它负责把你的文档切块后变成「可比对的数字指纹」。提问时也变成指纹，再去比对哪块最像。指纹算得不准，后面模型再强也白搭。</p>
+
+  <div class="step"><div class="n">1</div><div>
+    <h3>进入设置</h3>
+    <ol>
+      <li>右上角头像 → <strong>Settings / 设置</strong></li>
+      <li>进入 <strong>Admin Panel / 管理面板</strong>（只有管理员能看到）</li>
+      <li>找到 <strong>Documents / 文档</strong></li>
+    </ol>
+  </div></div>
+  <div class="step"><div class="n">2</div><div>
+    <h3>把 Embedding Model 换成中文友好的</h3>
+    <table>
+      <thead><tr><th>推荐模型</th><th>适用</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>BAAI/bge-m3</code></td><td>首选</td><td>中英混排、长文本表现好；体积稍大，128GB 完全吃得下</td></tr>
+        <tr><td><code>BAAI/bge-small-zh-v1.5</code></td><td>求快</td><td>纯中文小模型，索引速度快</td></tr>
+        <tr><td><code>intfloat/multilingual-e5-large</code></td><td>多语言</td><td>有外文资料时可选</td></tr>
+      </tbody>
+    </table>
+    <p>填入模型名，点 <strong>Save / 保存</strong>。首次会联网下载（公司网络需代理时请找 IT）。</p>
+    <div class="see">保存后页面显示新模型名，无红色报错。</div>
+  </div></div>
+  <div class="step"><div class="n">3</div><div>
+    <h3>点 Reindex（重新索引）——不可跳过</h3>
+    <p>同一页面找 <strong>Reindex</strong> 按钮并点击。</p>
+    <div class="call w">
+      官方文档明确：<strong>不同嵌入模型的向量互不兼容</strong>。换了模型却不重建索引，检索结果会「毫无意义」。
+      Reindex 会删除旧向量、按当前切块设置重新切、用新模型重新生成。
+    </div>
+    <div class="err">注意：直接在聊天窗口里临时上传的文件（不是放进知识库集合的），Reindex <strong>覆盖不到</strong>，只能重新上传一次。</div>
+  </div></div>
+  <div class="call o"><strong>最省事的顺序：</strong>先换模型 → 再建集合 → 再上传文件。这样一次到位，不用 Reindex。已经传过的，换完模型务必 Reindex。</div>
+
+  <h3>6.1 建集合并上传</h3>
+  <div class="call w">不同版本 Open WebUI 菜单名字可能是 Knowledge / 知识库 / Workspace。找不到就在设置或左侧栏逐个点开找「上传文档/集合」。以你屏幕为准。</div>
+
+  <div class="step"><div class="n">1</div><div>
+    <h3>进入知识库功能</h3>
+    <p>点击左侧或工作区中的 Knowledge / 知识库。</p>
+  </div></div>
+  <div class="step"><div class="n">2</div><div>
+    <h3>新建集合</h3>
+    <ol>
+      <li>点 New / 新建 / Create</li>
+      <li>名称填写：<code>行政与SOP-测试v1</code></li>
+      <li>描述可写：<code>仅测试，非机密</code></li>
+      <li>保存</li>
+    </ol>
+  </div></div>
+  <div class="step"><div class="n">3</div><div>
+    <h3>上传文件</h3>
+    <ol>
+      <li>打开该集合</li>
+      <li>点 Upload / 上传</li>
+      <li>一次先传 3–5 个文件（先少后多，好排查）</li>
+      <li>等待状态变为完成 / Ready / 已索引</li>
+    </ol>
+    <div class="err">一直失败：换 PDF；或把 Word 另存为 PDF 再传；检查文件是否加密。</div>
+  </div></div>
+  <div class="step"><div class="n">4</div><div>
+    <h3>确认文件真的在库里</h3>
+    <p>集合里应能看到文件名列表。若列表为空，不要开始提问。</p>
+  </div></div>
+</section>
+
+<section id="ask">
+  <h2>7. 正确提问方法（比模型更重要）</h2>
+  <div class="step"><div class="n">1</div><div>
+    <h3>新建对话并绑定知识库</h3>
+    <ol>
+      <li>点 New Chat / 新对话</li>
+      <li>选择已下载的模型</li>
+      <li>在对话设置/附件/知识中，勾选 <code>行政与SOP-测试v1</code></li>
+    </ol>
+    <div class="see">界面上能看出「已连接某知识库」（有的会显示小标签）。</div>
+  </div></div>
+  <div class="step"><div class="n">2</div><div>
+    <h3>使用「防胡说」提问模板（直接复制）</h3>
+<pre><code>请只根据知识库中的文件回答。
+如果知识库没有依据，请明确说「知识库中未找到」，不要猜测。
+问题：报销飞机票需要准备哪些材料？
+请在回答末尾列出你依据的文件名。</code></pre>
+  </div></div>
+  <div class="step"><div class="n">3</div><div>
+    <h3>好问题 vs 坏问题</h3>
+    <table>
+      <thead><tr><th>不好</th><th>更好</th></tr></thead>
+      <tbody>
+        <tr><td>怎么办</td><td>设备 E-12 开机前三项检查是什么？</td></tr>
+        <tr><td>制度最新吗</td><td>差旅报销制度里，机票发票有什么要求？</td></tr>
+        <tr><td>随便聊聊</td><td>（知识库场景请提具体业务问题）</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+</section>
+
+<section id="exam">
+  <h2>8. 出考题验收（不会这一步等于没做完）</h2>
+  <p>在 Excel 建表，至少 10 行：</p>
+<pre><code>题号 | 问题 | 标准答案在哪个文件 | AI是否答对 | AI是否引用对 | 备注
+1 | 报销机票要什么 | 差旅制度.pdf |  |  |
+2 | ...</code></pre>
+  <p><strong>试点及格线（建议）：</strong></p>
+  <ul>
+    <li>10 题里至少 7 题内容正确</li>
+    <li>能指出文件名的不少于 5 题</li>
+    <li>不该知道的敏感题：应拒答或答「未找到」（不要泄露）</li>
+  </ul>
+  <div class="call o">把不及格的题对应文件改清楚，或写进 FAQ，再测第二轮。这就是「运营知识库」。</div>
+</section>
+
+<section id="share">
+  <h2>9. 给同事用（抄这段发群即可）</h2>
+  <div class="card">
+    <p><strong>使用说明（复制发给同事）：</strong></p>
+    <ol>
+      <li>浏览器打开：http://（问管理员要地址）</li>
+      <li>用发给你的账号登录</li>
+      <li>选择指定模型</li>
+      <li>勾选知识库「行政与SOP-测试v1」</li>
+      <li>提问时加上：「只根据知识库回答，没有就说没有」</li>
+      <li>重要事项请人工再确认原文</li>
+    </ol>
+  </div>
+  <ul class="chk">
+    <li>同事用的是普通账号，不是管理员</li>
+    <li>先 3–8 人试点一周</li>
+    <li>建一个反馈群：答错截图 + 题号</li>
+  </ul>
+</section>
+
+<section id="fix">
+  <h2>10. 出错急救</h2>
+  <table>
+    <thead><tr><th>现象</th><th>你怎么做</th></tr></thead>
+    <tbody>
+      <tr><td>网页打不开</td><td>终端执行 <code>docker start open-webui</code>；仍不行把 <code>docker logs --tail 50 open-webui</code> 发给 IT</td></tr>
+      <tr><td>知识库绑定了仍瞎答</td><td><strong>第一嫌疑：嵌入模型还是英文默认款</strong>（见 6.0，换模型 + Reindex）；其次用「防胡说」模板；再检查文件里是否真有答案</td></tr>
+      <tr><td>中文关键词明明有却检索不到</td><td>同上，几乎必然是嵌入模型问题</td></tr>
+      <tr><td>PDF 传进去了但一个字也搜不到</td><td>八成是扫描件（图片版 PDF）。用「文字是否能选中」判断：不能选中就得先 OCR 或找回原始 Word/Excel</td></tr>
+      <tr><td>上传失败</td><td>换 PDF；去掉密码；文件别太大</td></tr>
+      <tr><td>很慢</td><td>第一次加载慢；或换更小模型；别同时开很多大程序</td></tr>
+      <tr><td>怕数据丢</td><td>请 IT 备份 Docker volume；重要原文件自己另存一份</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="14day">
+  <h2>11. 14 天计划（照着做就能掌握）</h2>
+  <table>
+    <thead><tr><th>天</th><th>你要完成的事</th><th>完成标志</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>总教程第1–2天</td><td>网页能开</td></tr>
+      <tr><td>2</td><td>模型能聊</td><td>多轮对话成功</td></tr>
+      <tr><td>3</td><td>整理 10–20 文件</td><td>文件夹就绪</td></tr>
+      <tr><td>4</td><td>建库上传</td><td>列表可见文件</td></tr>
+      <tr><td>5</td><td>10 题自测</td><td>记录正确率</td></tr>
+      <tr><td>6–7</td><td>改文档再测</td><td>≥70% 正确</td></tr>
+      <tr><td>8–10</td><td>3–8 人试用</td><td>反馈表</td></tr>
+      <tr><td>11–12</td><td>补 FAQ + 使用说明</td><td>群公告发出</td></tr>
+      <tr><td>13–14</td><td>写一页成果（省了哪些时间）</td><td>可向领导汇报</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="next">
+  <h2>12. 下一步（先别急）</h2>
+  <ol>
+    <li>本专题跑通并试点成功</li>
+    <li>需要权限分控、监控、正式上线：再学 <a href="enterprise.html">企业级进阶</a></li>
+    <li>想了解更多软件与硬件：看 <a href="index.html">入门总手册</a></li>
+  </ol>
+  <div class="call o"><strong>掌握标准：</strong>你能独立完成「安装→建库→出题→给同事用→根据反馈改文件」，不需要每次问工程师。</div>
+</section>
+
+<footer>
+  <p>界面按钮名称随软件版本可能变化，以实际屏幕为准。官方 Open WebUI 说明：https://build.nvidia.com/spark/open-webui</p>
+  <p>2026-08-05 · 0基础保姆级</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

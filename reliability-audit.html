@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>资料可靠性核查报告｜DGX Spark 教程审计</title>
+<style>
+:root{--bg:#f5f3ef;--s:#fffcf8;--ink:#17191b;--mu:#5a636c;--ln:#d7d0c3;--ok:#1b5e3b;--obg:#e7f5ec;--w:#8a4b08;--wbg:#fff3e0;--bad:#8b1e1e;--bbg:#f8e8e8;--a:#1a4a6e;--serif:"Songti SC",Georgia,serif;--sans:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.7;background:var(--bg);padding:1.5rem clamp(1rem,3vw,2.5rem) 3rem;max-width:900px}
+h1{font-family:var(--serif);font-size:1.7rem}h2{font-family:var(--serif);border-top:1px solid var(--ln);padding-top:.8rem;margin-top:2rem}
+.back{display:inline-block;margin-bottom:1rem;text-decoration:none;border:1px solid var(--ln);padding:.25rem .6rem;border-radius:999px;background:var(--s);color:var(--a);font-size:.85rem}
+.card{background:var(--s);border:1px solid var(--ln);border-radius:12px;padding:1rem;margin:.8rem 0}
+.call{border-radius:10px;padding:.85rem 1rem;margin:1rem 0;border-left:4px solid var(--a);background:#e8eef5}
+.call.o{border-left-color:var(--ok);background:var(--obg)}.call.w{border-left-color:var(--w);background:var(--wbg)}.call.b{border-left-color:var(--bad);background:var(--bbg)}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin:.8rem 0;background:var(--s)}
+th,td{border:1px solid var(--ln);padding:.5rem .55rem;text-align:left;vertical-align:top}th{background:#eee8e0}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:.15rem .45rem;border-radius:6px;margin-right:.25rem}
+.tag.g{background:var(--obg);color:var(--ok)}.tag.y{background:var(--wbg);color:var(--w)}.tag.r{background:var(--bbg);color:var(--bad)}
+a{color:var(--a)}
+</style>
+</head>
+<body>
+<a class="back" href="zero-basis-full-guide.html">← 0基础教程</a>
+<a class="back" href="index.html">资料总目录</a>
+
+<h1>资料可靠性核查报告</h1>
+<p>核查日期：2026-08-05。对照 NVIDIA 官方硬件文档、DGX Spark Playbooks、McKinsey 等一手/准一手来源，对仓库内 HTML 教程做真实性审计。</p>
+
+<div class="call o">
+  <strong>总评</strong>
+  <ul>
+    <li><strong>可依赖（高）：</strong>硬件规格、Open WebUI/Docker 安装命令、UMA 内存注意、官方 Playbook 链接方向。</li>
+    <li><strong>方向正确但需降调（中）：</strong>「企业内部知识库是最高频生产力之一」——有权威支撑，但具体百分比不宜当作精确真理。</li>
+    <li><strong>需谨慎（中低）：</strong>部分第三方站点统计数字、企业级示例配置、未在真实 Spark 实机跑通的步骤。</li>
+    <li><strong>不能保证：</strong>0 基础读完就能成为「企业级高手」；知识库正确率固定达到 70%。</li>
+  </ul>
+</div>
+
+<h2>1. 逐项核查结果</h2>
+<table>
+  <thead><tr><th>内容</th><th>结论</th><th>依据 / 说明</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>128GB 统一内存、273 GB/s、20 核 Arm、200B/405B、1 PFLOP FP4、240W</td>
+      <td><span class="tag g">可靠</span></td>
+      <td>与 <a href="https://docs.nvidia.com/dgx/dgx-spark/hardware.html">官方 Hardware Overview</a> 一致。</td>
+    </tr>
+    <tr>
+      <td><code>docker pull ghcr.io/open-webui/open-webui:ollama</code> 与 desktop <code>-p 8080:8080 --gpus=all</code></td>
+      <td><span class="tag g">可靠</span></td>
+      <td>与 <a href="https://github.com/NVIDIA/dgx-spark-playbooks/blob/main/nvidia/open-webui/README.md">官方 Open WebUI playbook</a> Desktop 路径一致。</td>
+    </tr>
+    <tr>
+      <td>模型名 <code>gpt-oss:20b</code> / <code>qwen3.6:latest</code></td>
+      <td><span class="tag g">可靠（示例）</span></td>
+      <td>官方 playbook 明确使用这些名称；库内模型会更新，界面搜不到时以 Ollama 库为准。</td>
+    </tr>
+    <tr>
+      <td>Docker 权限：<code>usermod -aG docker</code> + <code>newgrp</code></td>
+      <td><span class="tag g">可靠</span></td>
+      <td>官方同款；长期生效有时需<strong>注销重新登录</strong>（官方 troubleshooting 也写了）。</td>
+    </tr>
+    <tr>
+      <td><code>drop_caches</code> 缓解 UMA 假内存不足</td>
+      <td><span class="tag g">可靠（官方提示）</span></td>
+      <td>官方 playbook Known note；非万能药，只是常见缓解手段。</td>
+    </tr>
+    <tr>
+      <td>NVIDIA Sync 路径端口 12000</td>
+      <td><span class="tag y">教程已简化</span></td>
+      <td>官方远程路径用 12000；保姆级写的是本机 8080。两套都对，但场景不同——已在本报告提醒。</td>
+    </tr>
+    <tr>
+      <td>「知识库是企业最高频生产力」</td>
+      <td><span class="tag y">方向可靠</span></td>
+      <td>McKinsey State of AI 2025：知识管理已进入 AI 使用最多的职能之一。不等于在所有榜单都排名第 1（客服/编程也常很靠前）。</td>
+    </tr>
+    <tr>
+      <td>「54% 企业部署 RAG；67% RAG 用于知识管理」</td>
+      <td><span class="tag y">降级采用</span></td>
+      <td>出自第三方研究综述站，<strong>非</strong> McKinsey/Gartner 原报告原文可核验数字。趋势可参考，不宜当精确 KPI。</td>
+    </tr>
+    <tr>
+      <td>Open WebUI「Knowledge」菜单逐步点击</td>
+      <td><span class="tag y">部分依赖版本</span></td>
+      <td>功能存在，但按钮文案随版本变化；教程已写「以屏幕为准」。官方 playbook 主路径侧重聊天，知识库细节是我们按产品常见能力扩展的。</td>
+    </tr>
+    <tr>
+      <td>AI Workbench agentic RAG</td>
+      <td><span class="tag y">官方存在但非纯离线</span></td>
+      <td>官方 playbook 存在；示例可能需要 NVIDIA/Tavily API Key，不能当作完全离线方案。</td>
+    </tr>
+    <tr>
+      <td>vLLM 镜像 tag（如 26.05-py3）、LiteLLM 配置</td>
+      <td><span class="tag y">示意</span></td>
+      <td>tag 会变，须查 NGC；LiteLLM 为示意骨架，不是开箱生产配置。</td>
+    </tr>
+    <tr>
+      <td>考题正确率 ≥70% 验收线</td>
+      <td><span class="tag y">经验建议</span></td>
+      <td>合理教学标准，非官方保证。文档质量差时可能远低于此。</td>
+    </tr>
+    <tr>
+      <td>本会话是否在真实 DGX Spark 上跑通命令</td>
+      <td><span class="tag r">未实机验证</span></td>
+      <td>命令来自官方文档对齐，但作者环境未接真机。你现场仍可能因网络代理、磁盘、权限策略失败。</td>
+    </tr>
+    <tr>
+      <td>「读完成为企业级高手」</td>
+      <td><span class="tag r">不可靠承诺</span></td>
+      <td>教程本身已多处否认；真实能力需要项目磨练。已强调。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. 对读者的实话</h2>
+<div class="card">
+  <p><strong>可以放心照做的：</strong>0基础总教程里的 Docker 安装 Open WebUI、拉模型聊天、UMA 注意事项——与 NVIDIA 官方 Desktop playbook 一致。</p>
+  <p><strong>需要预期管理的：</strong>知识库效果取决于你们文档质量；界面按钮名可能和截图式描述不完全一致；公司网络可能拦下载。</p>
+  <p><strong>不要迷信的：</strong>任何「百分之多少企业已经……」若未附 McKinsey/Gartner/NVIDIA 原链，只作方向参考。</p>
+</div>
+
+<h2>3. 已做/建议的修正</h2>
+<ul>
+  <li>本报告页加入资料包，避免把第三方百分比当成精确事实。</li>
+  <li>知识库专题中的统计表述应降调为「权威调查显示知识管理是高频落地职能之一」。</li>
+  <li>补充：用笔记本电脑 + NVIDIA Sync 时，端口可能是 <strong>12000</strong> 而不是 8080。</li>
+  <li>Docker 组权限：若 <code>newgrp</code> 后仍失败，<strong>注销重登</strong>。</li>
+</ul>
+
+<h2>3.1 第二轮复核：补上的 5 个致命缺口（2026-08-05）</h2>
+<div class="call w">
+  <strong>这一轮找的不是「说错了什么」，而是「漏了什么会让你白干」。</strong>
+  下面 5 条原资料完全没提，但每一条都足以让中文知识库试点失败。已全部写回对应教程。
+</div>
+<table>
+  <thead><tr><th>#</th><th>缺口</th><th>后果</th><th>已修补位置</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td><strong>默认嵌入模型是英文的</strong>。Open WebUI 出厂用 <code>all-MiniLM-L6-v2</code>，只擅长英文</td>
+      <td>中文制度/SOP 检索召回差，用户以为「AI 很笨」而放弃。这是中文 RAG 最常见的失败原因</td>
+      <td>知识库专题新增 6.0 节；0基础第4天、index L2 加警示</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><strong>换嵌入模型必须 Reindex</strong>。官方文档明确不同模型向量空间不兼容</td>
+      <td>换了模型不重建索引，检索结果比之前更糟</td>
+      <td>知识库专题 6.0 第 3 步</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><code>docker run</code> <strong>缺 <code>--restart unless-stopped</code></strong></td>
+      <td>Spark 重启后服务不自动恢复，同事报「系统坏了」</td>
+      <td>三份教程的 docker run 命令均已补</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td><strong>没有备份命令</strong>，只写「请 IT 备份 volume」</td>
+      <td>账号、知识库、设置全在 volume 里，误删即全丢</td>
+      <td>0基础急救章补 <code>tar</code> 备份命令</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td><strong>没讲注册规则</strong>：首个账号注册后自动关闭开放注册，新用户默认 <code>pending</code> 待审批</td>
+      <td>推广日同事集体「登不进去」，被当成故障</td>
+      <td>0基础第5天补说明</td>
+    </tr>
+  </tbody>
+</table>
+<p class="muted">依据：Open WebUI 官方 RAG 文档与 Hardening 文档（docs.openwebui.com）。</p>
+
+<h2>3.2 仍建议你自己补的（本资料未覆盖）</h2>
+<ul>
+  <li><strong>扫描件 PDF 需要 OCR</strong>：判断方法是「文字能不能用鼠标选中」。选不中就是图片，直接上传等于传了张白纸。中文 OCR 方案（如 PaddleOCR）本资料未给步骤。</li>
+  <li><strong>Reranker 未纳入基础路径</strong>：Open WebUI 支持混合检索 + CrossEncoder 重排。10 题准确率卡在 6–7 题时，开重排通常比换更大的生成模型有效得多，且 128GB 完全放得下。</li>
+  <li><strong>8080 默认对整个局域网开放</strong>：<code>-p 8080:8080</code> 绑定的是 0.0.0.0。试点期建议限制来源网段或走 VPN，不要仅依赖「同事不知道地址」。</li>
+  <li><strong>切块参数（chunk size/overlap）没讲</strong>：制度类短条款和长手册的最优切块不同，属于第二轮调优内容。</li>
+  <li><strong>所有命令均未在真机 DGX Spark 上执行验证</strong>：这一点在第一轮已声明，仍然成立。</li>
+</ul>
+
+<h2>4. 推荐信任等级（学的时候怎么用）</h2>
+<table>
+  <thead><tr><th>资料</th><th>信任用法</th></tr></thead>
+  <tbody>
+    <tr><td>zero-basis-full-guide.html</td><td>高：按步骤做；失败对照官方 playbook</td></tr>
+    <tr><td>rag-productivity-tutorial.html</td><td>高（方法）；中（效果数字）</td></tr>
+    <tr><td>index.html</td><td>高（规格/链接）；中（综合叙述）</td></tr>
+    <tr><td>enterprise.html</td><td>中：架构原则可靠；示例配置需工程师落地</td></tr>
+  </tbody>
+</table>
+
+<div class="call w">
+  <strong>最终结论</strong>
+  这套资料作为「官方路径翻译 + 企业落地方法」整体<strong>真实可用</strong>，不是胡编硬件或假命令。
+  但不是「已在你的 Spark 上验收过的交付件」，也不是对统计数字的学术级担保。
+  最稳妥用法：保姆级步骤上手 → 以 <a href="https://build.nvidia.com/spark">build.nvidia.com/spark</a> 为准核对命令 → 用你们自己的 10 题考题验收效果。
+</div>
+
+<p style="color:var(--mu);font-size:.85rem;">审计范围：仓库 HTML/README；对照官方 docs.nvidia.com 与 dgx-spark-playbooks（抽查 Open WebUI）；McKinsey State of AI 2025 公开页。未覆盖全部 playbook 逐字比对。</p>
+</body>
+</html>

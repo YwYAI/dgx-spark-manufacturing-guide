@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DGX Spark 七天检查表（可打印 A4）</title>
+<style>
+:root{--ink:#111;--mu:#555;--ln:#bbb;--a:#0b5f4f;--w:#8a4b08;--mono:Consolas,"Courier New",monospace;
+--sans:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e6e0;font-family:var(--sans);color:var(--ink);line-height:1.45}
+.toolbar{position:sticky;top:0;z-index:9;background:#0b5f4f;color:#fff;padding:.7rem 1rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap;font-size:.88rem}
+.toolbar button{font:inherit;background:#fff;color:#0b5f4f;border:0;border-radius:6px;padding:.35rem .9rem;cursor:pointer;font-weight:700}
+.toolbar a{color:#cfe9e0}
+.page{width:210mm;min-height:297mm;margin:12px auto;background:#fff;padding:12mm 13mm;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+h1{font-size:16pt;margin:0 0 2mm;letter-spacing:.5px}
+.sub{font-size:8.5pt;color:var(--mu);margin:0 0 4mm;border-bottom:1.5px solid var(--a);padding-bottom:2mm}
+h2{font-size:11pt;margin:5mm 0 1.5mm;color:var(--a);border-left:3px solid var(--a);padding-left:2mm}
+table{width:100%;border-collapse:collapse;font-size:8.6pt}
+th,td{border:1px solid var(--ln);padding:1.6mm 2mm;vertical-align:top;text-align:left}
+th{background:#eef4f1;font-size:8.4pt}
+.bx{width:9mm;text-align:center;font-size:12pt;color:#999}
+.day{width:13mm;text-align:center;font-weight:700;background:#f6f4ef;font-size:9pt}
+.cmd{font-family:var(--mono);font-size:8pt;background:#f2efe9;padding:.3mm 1mm;border-radius:2px}
+.note{border:1px solid #e0c9a6;background:#fff8ee;border-radius:3px;padding:2mm 3mm;font-size:8.3pt;margin:3mm 0}
+.note b{color:var(--w)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.sig{margin-top:5mm;font-size:8.5pt;color:var(--mu)}
+.sig div{border-bottom:1px solid var(--ln);height:7mm;margin-bottom:2mm}
+.foot{margin-top:5mm;padding-top:2mm;border-top:1px solid var(--ln);font-size:7.6pt;color:var(--mu)}
+ol,ul{margin:1mm 0;padding-left:5mm}
+li{margin:.6mm 0}
+@media print{
+  body{background:#fff}
+  .toolbar{display:none}
+  .page{width:auto;min-height:auto;margin:0;padding:10mm 12mm;box-shadow:none;page-break-after:always}
+  .page:last-child{page-break-after:auto}
+  @page{size:A4;margin:0}
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button onclick="window.print()">打印 / 另存为 PDF</button>
+  <span>共 2 页 A4 · 打印时请在浏览器里勾选「背景图形」，表格底色才会印出来</span>
+  <a href="zero-basis-full-guide.html">← 回到 0 基础教程</a>
+</div>
+
+<!-- ============ 第 1 页 ============ -->
+<div class="page">
+  <h1>DGX Spark 七天上手 · 纸质检查表</h1>
+  <p class="sub">贴在机器旁边，每做完一项打个勾。做不下去时翻开 <b>zero-basis-full-guide.html</b> 对应的那一天。</p>
+
+  <div class="note">
+    <b>使用方法：</b>严格按天推进，<b>当天的验收项没打勾就不要进入下一天</b>。
+    跳步是 0 基础最常见的失败原因——前面漏了一个设置，后面所有步骤都会莫名其妙地失败，而且很难查回去。
+  </div>
+
+  <h2>第 0 天 · 确认机器能用（找 IT 一起做）</h2>
+  <table>
+    <tr><td class="day">D0</td><td>Spark 已接电、已完成首次开机设置，你手上有<b>登录账号和密码</b></td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>能登录桌面，或能从自己电脑连上它（向 IT 索取 <b>IP 地址</b>：____________________）</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>机器能上网下载模型（公司网络若需代理，已由 IT 配好）</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>硬盘剩余空间 &gt; 100 GB</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>需要管理员密码（sudo）时，知道该找谁：____________________</td><td class="bx">☐</td></tr>
+  </table>
+
+  <h2>第 1 天 · 学会用终端</h2>
+  <table>
+    <tr><td class="day">D1</td><td>按 <span class="cmd">Ctrl + Alt + T</span> 能打开终端，看到以 <span class="cmd">$</span> 结尾的提示符</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>练熟「复制 → <span class="cmd">Ctrl+Shift+V</span> 粘贴 → 回车」（注意粘贴要带 Shift）</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td><span class="cmd">docker ps</span> 能跑出表格（提示 permission denied 时按教程加权限，之后<b>注销重登</b>）</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td><span class="cmd">nvidia-smi</span> 能看到显卡信息表（失败不要自己装驱动，找 IT）</td><td class="bx">☐</td></tr>
+  </table>
+
+  <h2>第 2 天 · 装上聊天网页</h2>
+  <table>
+    <tr><td class="day">D2</td><td><span class="cmd">docker pull ghcr.io/open-webui/open-webui:ollama</span> 下载完成</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>用<b>单行版</b> <span class="cmd">docker run</span> 启动成功（确认命令里有 <span class="cmd">--restart unless-stopped</span>）</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>浏览器打开 <span class="cmd">http://localhost:8080</span> 或 <span class="cmd">http://IP:8080</span> 能看到欢迎页</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>创建了管理员账号，密码已记录在安全的地方（<b>不要写在这张纸上</b>）</td><td class="bx">☐</td></tr>
+  </table>
+
+  <h2>第 3 天 · 下载模型并聊天</h2>
+  <table>
+    <tr><td class="day">D3</td><td>认清界面五个位置：新对话 / 模型选择器 / 输入框 / 工作区 / 右上角头像</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>拉取了一个模型并显示在列表里。模型名：____________________</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>能稳定多轮对话，知道怎么换模型</td><td class="bx">☐</td></tr>
+  </table>
+
+  <div class="note">
+    <b>进入第 4 天之前请确认：</b>上面所有格子都已打勾。
+    第 4 天是整个教程的核心，也是最容易失败的一天，带着没解决的问题进去会很痛苦。
+  </div>
+
+  <div class="foot">第 1 页 / 共 2 页 · 配套教程：zero-basis-full-guide.html</div>
+</div>
+
+<!-- ============ 第 2 页 ============ -->
+<div class="page">
+  <h1>第 4–7 天 · 知识库与推广</h1>
+  <p class="sub">这两页是同一份检查表，请连着用。</p>
+
+  <h2>第 4 天 · 让 AI 读你们公司的文件（核心）</h2>
+  <table>
+    <tr><td class="day">D4</td><td>准备好 3–5 个<b>非机密</b>文件，PDF 里的文字<b>能用鼠标选中</b>（选不中是扫描件，白传）</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td><b>★ 最关键一步：</b>管理面板 → Documents → 把 Embedding Model 改成 <span class="cmd">BAAI/bge-m3</span> 并保存</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>（仅当之前已经传过文件才需要）点了 <b>Reindex</b> 重建索引</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>建好知识库集合，名称：____________________，文件列表里<b>看得到文件名</b></td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>提问前在输入框打 <span class="cmd">#</span> 挂上知识库，并<b>看到了那个知识库小标签</b></td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>用「防瞎编模板」提问，5 题里至少 3 题答对且末尾能列出文件名</td><td class="bx">☐</td></tr>
+  </table>
+
+  <div class="note">
+    <b>第 4 天答得不好，99% 是这三个原因之一，按顺序查：</b>
+    ① 嵌入模型还是默认的英文款 <span class="cmd">all-MiniLM-L6-v2</span>（中文根本搜不到）；
+    ② 提问时忘了挂知识库，输入框上方没有小标签，AI 其实在瞎编；
+    ③ PDF 是扫描件，等于传了张白纸。
+    <br>不要急着换更大的模型——换模型解决不了这三个问题里的任何一个。
+  </div>
+
+  <h2>第 5 天 · 给同事用</h2>
+  <table>
+    <tr><td class="day">D5</td><td>在管理面板 → Users 里给同事建了账号，角色一律选 <span class="cmd">user</span>（<b>只保留你一个 admin</b>）</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>已知悉：首个账号注册后系统<b>自动关闭注册</b>，新号默认 <span class="cmd">pending</span> 待审批——这不是故障</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>至少一位同事在自己电脑上成功登录（打不开多半是防火墙拦了 8080，找 IT）</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>使用说明已发群，其中包含「重要事项请人工核对原文」这句话</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>试点人数控制在 3–8 人，敏感文件<b>暂未</b>放入知识库</td><td class="bx">☐</td></tr>
+  </table>
+
+  <h2>第 6–7 天 · 提效与收尾</h2>
+  <table>
+    <tr><td class="day">D6</td><td>试过周报、会议纪要、制度问答三类提示词，各留下一个好用的模板</td><td class="bx">☐</td></tr>
+    <tr><td class="day">D7</td><td>做过一次<b>备份</b>（<span class="cmd">docker run --rm -v open-webui:/data ...</span>，见教程急救章）</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>原始文件在网盘/共享盘另存了一份，没有只放在 Spark 上</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>收集了同事反馈，至少改进了 1 份文档或补了 1 条 FAQ</td><td class="bx">☐</td></tr>
+    <tr><td class="day"></td><td>知道出问题时的四条命令：<span class="cmd">docker ps</span> / <span class="cmd">start</span> / <span class="cmd">restart</span> / <span class="cmd">logs</span></td><td class="bx">☐</td></tr>
+  </table>
+
+  <h2>随手记（卡住的地方、要问 IT 的事）</h2>
+  <table>
+    <tr><th style="width:16mm">日期</th><th>现象 / 问题</th><th style="width:45mm">怎么解决的</th></tr>
+    <tr><td style="height:8mm"></td><td></td><td></td></tr>
+    <tr><td style="height:8mm"></td><td></td><td></td></tr>
+    <tr><td style="height:8mm"></td><td></td><td></td></tr>
+    <tr><td style="height:8mm"></td><td></td><td></td></tr>
+  </table>
+
+  <div class="two">
+    <div class="sig">使用人签名<div></div>完成日期<div></div></div>
+    <div class="sig">IT 支持人 / 联系方式<div></div>备注<div></div></div>
+  </div>
+
+  <div class="note">
+    <b>七天全部打勾后，你可以对外说：</b>我能独立启动和维护 Open WebUI、能建并运营一个部门知识库、
+    能教同事正确提问、并且清楚 AI 会出错必须人工核对。这就是这台机器的第一份实际产出。
+    <br>下一步：翻开 <b>rag-productivity-tutorial.html</b>，把试点扩大成两周的正式验收。
+  </div>
+
+  <div class="foot">第 2 页 / 共 2 页 · 打印日期：__________ · 配套教程：zero-basis-full-guide.html</div>
+</div>
+
+</body>
+</html>

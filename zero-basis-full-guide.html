@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>0基础保姆级｜DGX Spark 从开箱到会用（非专业人员专用）</title>
+<style>
+:root{
+  --bg:#f7f4ee;--s:#fffdf8;--ink:#17191b;--mu:#5a636c;--ln:#d8d1c4;
+  --a:#0b5f4f;--a2:#1d4d73;--soft:#dceee7;--wbg:#fff4e5;--w:#8a4b08;
+  --obg:#e7f5ec;--o:#1b5e3b;--cbg:#18202c;--cin:#e8eef7;--sb:300px;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",Georgia,serif;
+  --sans:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.7;background:radial-gradient(900px 500px at 0 0,#e2f0ea,transparent 55%),var(--bg)}
+a{color:var(--a2)}.layout{display:grid;grid-template-columns:var(--sb) 1fr;min-height:100vh}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:1rem;border-right:1px solid var(--ln);background:rgba(255,253,248,.95)}
+nav .brand{font-family:var(--serif);font-weight:700;font-size:1.05rem;line-height:1.3}
+nav .meta{font-size:.74rem;color:var(--mu);margin:.3rem 0 .8rem}
+nav ol{list-style:none;padding:0;margin:0}
+nav a{display:block;padding:.28rem .4rem;border-radius:6px;text-decoration:none;color:var(--ink);font-size:.82rem}
+nav a:hover{background:var(--soft)}
+.back{display:inline-block;margin:.2rem 0;font-size:.78rem;border:1px solid var(--ln);border-radius:999px;padding:.2rem .5rem;background:var(--s);text-decoration:none}
+main{padding:1.6rem clamp(1rem,3vw,2.6rem) 3.5rem;max-width:880px}
+.hero{background:linear-gradient(145deg,#05362d,#0b5f4f 50%,#1d4d73);color:#f4fbf8;border-radius:16px;padding:1.4rem;margin-bottom:1.2rem}
+.hero h1{font-family:var(--serif);font-size:clamp(1.35rem,2.6vw,1.85rem);margin:0 0 .5rem;line-height:1.25}
+h2{font-family:var(--serif);font-size:1.4rem;margin:2rem 0 .6rem;padding-top:.4rem;border-top:1px solid var(--ln)}
+h3{font-size:1.08rem;margin:1.2rem 0 .4rem;color:#0d3d34}
+.card{background:var(--s);border:1px solid var(--ln);border-radius:12px;padding:1rem;margin:.75rem 0}
+.call{border-radius:10px;padding:.8rem 1rem;margin:.9rem 0;border-left:4px solid var(--a);background:var(--soft)}
+.call.w{border-left-color:var(--w);background:var(--wbg)}.call.o{border-left-color:var(--o);background:var(--obg)}
+.step{display:grid;grid-template-columns:2.2rem 1fr;gap:.7rem;margin:1rem 0;padding:1rem;border:1px solid var(--ln);border-radius:12px;background:var(--s)}
+.n{width:2.2rem;height:2.2rem;border-radius:50%;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.see{background:#f0f4f8;border:1px dashed #9eb0c0;border-radius:8px;padding:.65rem .8rem;margin:.5rem 0;font-size:.92rem}
+.err{background:var(--wbg);border-radius:8px;padding:.65rem .8rem;margin:.5rem 0;font-size:.92rem}
+pre{background:var(--cbg);color:var(--cin);padding:.85rem 1rem;border-radius:10px;overflow-x:auto;font-size:.8rem;line-height:1.5}
+code{font-family:var(--mono);font-size:.86em;background:#ebe5db;padding:.05em .28em;border-radius:4px}
+pre code{background:0 0;padding:0;color:inherit}
+table{width:100%;border-collapse:collapse;font-size:.86rem;display:block;overflow-x:auto;margin:.7rem 0;background:var(--s)}
+th,td{border:1px solid var(--ln);padding:.5rem .55rem;text-align:left;vertical-align:top;white-space:normal}th{background:#e8f2ee}
+.chk{list-style:none;padding:0}.chk li{position:relative;padding:.45rem .55rem .45rem 1.85rem;margin:.3rem 0;border:1px solid var(--ln);border-radius:8px;background:var(--s)}
+.chk li::before{content:"☐";position:absolute;left:.5rem;top:.4rem;color:var(--a)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.65rem}
+/* 图位：默认显示线框示意图；一旦 images/ 下存在真实截图则自动替换 */
+figure.shot{margin:.9rem 0;border:1px solid var(--ln);border-radius:12px;background:var(--s);padding:.7rem;overflow:hidden}
+figure.shot img{display:none;width:100%;height:auto;border-radius:8px;border:1px solid var(--ln)}
+figure.shot.hasimg img{display:block}
+figure.shot.hasimg .wire{display:none}
+figure.shot .wire{display:block}
+figure.shot svg{width:100%;height:auto;display:block}
+figure.shot figcaption{font-size:.8rem;color:var(--mu);margin-top:.5rem;line-height:1.5}
+figure.shot .tag{display:inline-block;font-size:.68rem;background:#e6d9f0;color:#4a2a63;border-radius:999px;padding:.1rem .5rem;margin-right:.4rem;vertical-align:middle}
+figure.shot.hasimg .tag{background:var(--obg);color:var(--o)}
+figure.shot.hasimg .tag::after{content:"真实截图"}
+figure.shot .tag::after{content:"示意图（非截图）"}
+.wire text{font-family:var(--sans)}
+.kbd{display:inline-block;border:1px solid #b9b0a0;border-bottom-width:2px;border-radius:5px;background:#fff;padding:.05em .45em;font-family:var(--mono);font-size:.85em;color:#222}
+.alt{font-size:.82rem;color:var(--mu);margin:.35rem 0 0}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--ln);font-size:.82rem;color:var(--mu)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav{position:relative;height:auto;max-height:42vh;border-right:0;border-bottom:1px solid var(--ln)}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <a class="back" href="index.html">资料总目录</a>
+  <a class="back" href="rag-productivity-tutorial.html">知识库专题</a>
+  <a class="back" href="checklist-print.html" style="border-color:#0b5f4f;color:#0b5f4f;font-weight:700">🖨 打印检查表</a>
+  <div class="brand">0基础保姆级总教程</div>
+  <div class="meta">非专业人员 · 从零到会用</div>
+  <ol>
+    <li><a href="#start">0. 怎么用这些网页</a></li>
+    <li><a href="#what">1. Spark 是什么</a></li>
+    <li><a href="#words">2. 生词表（先看）</a></li>
+    <li><a href="#safe">3. 安全与心理准备</a></li>
+    <li><a href="#day0">4. 第0天：机器准备好了吗</a></li>
+    <li><a href="#day1">5. 第1天：会复制命令</a></li>
+    <li><a href="#day2">6. 第2天：装上聊天网页</a></li>
+    <li><a href="#day3">7. 第3天：真正开始聊天</a></li>
+    <li><a href="#day4">8. 第4天：问自己的文件</a></li>
+    <li><a href="#day5">9. 第5天：给同事用</a></li>
+    <li><a href="#day6">10. 第6–7天：办公提效</a></li>
+    <li><a href="#fix">11. 常见问题急救</a></li>
+    <li><a href="#next">12. 学完后去哪</a></li>
+    <li><a href="#map">13. 全部资料地图</a></li>
+  </ol>
+</nav>
+<main>
+<header class="hero">
+  <h1>0基础保姆级总教程</h1>
+  <p>写给<strong>非计算机专业</strong>的人：不要求你会写代码。你只要会「复制粘贴」和「按说明点鼠标」，就能在 DGX Spark 上用上企业最常用的 AI 生产力：<strong>内部知识库问答</strong>。</p>
+  <p>原则：一步只做一件事；每一步告诉你「该看到什么」；错了怎么救。</p>
+  <p style="margin-top:.9rem;font-size:.92rem;background:rgba(0,0,0,.2);padding:.7rem .9rem;border-radius:10px;">
+    <strong>建议先打印一份纸质检查表贴在机器旁：</strong>
+    <a href="checklist-print.html" style="color:#fff;text-decoration:underline;">checklist-print.html（A4 两页，逐天打勾）</a><br>
+    做到哪一步、还差什么，一眼就能看到，不容易跳步。
+  </p>
+</header>
+
+<section id="start">
+  <h2>0. 怎么用这些网页资料</h2>
+  <div class="step"><div class="n">1</div><div>
+    <h3>打开方法</h3>
+    <p>在电脑文件夹里找到本教程所在目录（一般是）：</p>
+    <pre><code>C:\Users\wenya\Projects\dgx-spark-manufacturing-guide</code></pre>
+    <p>用鼠标<strong>双击</strong> <code>zero-basis-full-guide.html</code>（本页）。会用 Chrome 或 Edge 打开。不需要安装网站服务器。</p>
+  </div></div>
+  <div class="step"><div class="n">2</div><div>
+    <h3>阅读方法</h3>
+    <ul>
+      <li>左边是目录，点一下就跳到那一章。</li>
+      <li>黑色方框里的字叫「命令」：整段复制，粘贴到 Spark 的终端里，按回车。</li>
+      <li>虚线灰框「你应该看到」：核对屏幕是否一致，不一致就看紧跟着的橙色框「出错怎么办」。</li>
+      <li><span class="kbd">这样的方框</span>表示键盘上的一个键。</li>
+    </ul>
+  </div></div>
+  <div class="step"><div class="n">3</div><div>
+    <h3>关于教程里的图，请先看这一段</h3>
+    <p>本教程里的界面图目前是<strong>手绘示意图</strong>，不是真实截图——图下方带紫色「示意图（非截图）」标签的都是。</p>
+    <div class="call w">
+      <strong>为什么不用真截图：</strong>编写这份教程时没有一台装好的机器可以拍。
+      与其用想象出来的假界面误导你去找一个不存在的按钮，不如老实画个示意图，只告诉你<strong>「东西大概在哪个位置」</strong>这类不会变的信息。
+    </div>
+    <p>所以看图时请这样用：<strong>记位置关系（左上角 / 正上方 / 最底部），不要死抠图标长相和文字颜色。</strong>你屏幕上的按钮可能更好看、图标不一样，但位置八九不离十。</p>
+    <div class="call o">
+      <strong>想要真截图？很简单。</strong>请 IT 或第一个装好机器的人，照着 <code>images\README.md</code> 里的清单拍 5 张图放进 <code>images</code> 文件夹。
+      <strong>教程会自动把示意图换成真图</strong>，标签也会变成绿色的「真实截图」。不用改任何代码，刷新网页就行。
+      这活儿只需做一次，之后全公司所有人看到的都是真图。
+    </div>
+  </div></div>
+  <div class="call o"><strong>学习顺序（请严格遵守）</strong>：本页第0–7天 → 再看知识库专题加深 → 最后才看企业级进阶。不要一上来啃企业级。</div>
+</section>
+
+<section id="what">
+  <h2>1. DGX Spark 到底是什么（大白话）</h2>
+  <p>把它想象成一台<strong>专门跑人工智能的小型电脑主机</strong>：</p>
+  <ul>
+    <li>可以在<strong>公司内部</strong>回答问题、写文案、读你们自己的 PDF。</li>
+    <li>资料<strong>不必上传到公网 ChatGPT</strong>（更安心）。</li>
+    <li>它有很大的「共享内存」（128GB），所以能同时放得下「大模型 + 你的文档检索」。</li>
+  </ul>
+  <div class="grid">
+    <div class="card"><strong>你要会的</strong><br>开网页、上传文件、提问、看答案是否靠谱</div>
+    <div class="card"><strong>你可以暂时不会的</strong><br>写程序、训练大模型、搭集群、改驱动</div>
+  </div>
+</section>
+
+<section id="words">
+  <h2>2. 生词表（遇到就回来查）</h2>
+  <table>
+    <thead><tr><th>词</th><th>人话解释</th></tr></thead>
+    <tbody>
+      <tr><td>模型 / 大模型 / LLM</td><td>会说话、会写字的 AI「大脑」软件包</td></tr>
+      <tr><td>推理</td><td>让模型回答问题（不是训练）</td></tr>
+      <tr><td>知识库 / RAG</td><td>先翻你们公司文档，再回答——减少瞎编</td></tr>
+      <tr><td>容器 / Docker</td><td>把软件装在「标准盒子」里，好安装、好卸载</td></tr>
+      <tr><td>终端 / Terminal</td><td>黑底（或白底）可以打字下命令的窗口</td></tr>
+      <tr><td>端口 8080</td><td>网页服务的「门牌号」，浏览器要写上它</td></tr>
+      <tr><td>IP 地址</td><td>Spark 在内网的门牌，例如 192.168.1.20</td></tr>
+      <tr><td>GPU</td><td>加速 AI 计算的芯片</td></tr>
+      <tr><td>NGC</td><td>英伟达软件下载中心（进阶才用）</td></tr>
+      <tr><td>镜像 image</td><td>软件的「安装包原件」，从网上下载下来</td></tr>
+      <tr><td>容器 container</td><td>用镜像跑起来的那个「正在运行的软件」。可以理解为：镜像是光盘，容器是装好正在用的程序</td></tr>
+      <tr><td>volume 卷</td><td>容器专用的「数据仓库」。<strong>删掉容器数据还在，删掉 volume 就全没了</strong>。你的账号、知识库都存在里面</td></tr>
+      <tr><td>嵌入模型 Embedding</td><td>负责「按内容给你的文件编号归档」的小模型。中文文件必须换中文款，否则搜不到</td></tr>
+      <tr><td>Reindex 重建索引</td><td>把已经传过的文件<strong>重新归档一遍</strong>。换了嵌入模型后必须做一次</td></tr>
+      <tr><td>pending 待审批</td><td>新注册账号的默认状态，管理员点通过之前登不进去。不是故障</td></tr>
+      <tr><td>sudo</td><td>命令前缀，意思是「用管理员身份执行」。会要求输密码，<strong>输密码时屏幕不显示任何字符，是正常的</strong>，照打完按回车</td></tr>
+      <tr><td>$PWD</td><td>命令里的写法，代表「我现在所在的这个文件夹」，不用你替换成具体路径</td></tr>
+      <tr><td>提示符 $</td><td>终端里那行以 <code>$</code> 结尾的字。看到它就代表「上一条做完了，可以下一条」</td></tr>
+    </tbody>
+  </table>
+  <div class="call">看不懂的词直接回到这张表查。<strong>整本教程只需要你理解「容器」和「嵌入模型」这两个词</strong>，其余的看不懂也不影响照做。</div>
+</section>
+
+<section id="safe">
+  <h2>3. 安全与心理准备（必读）</h2>
+  <ul class="chk">
+    <li>不要上传：密码、身份证、未公开配方、客户合同原件（除非领导批准且已脱敏）</li>
+    <li>AI 可能说错：重要决定请人工核对原文</li>
+    <li>先小范围试点（3–8人），再全公司推广</li>
+    <li>复制命令时不要漏字符；一次只粘贴一截</li>
+    <li>卡住了：拍照/截图 + 看「常见问题急救」章</li>
+  </ul>
+</section>
+
+<section id="day0">
+  <h2>4. 第0天：确认机器能用</h2>
+  <p>请 IT 或供应商帮你确认下面清单。你自己也会的项请勾掉。</p>
+  <ul class="chk">
+    <li>Spark 已接电，指示灯正常，已完成首次开机设置（有登录账号密码）</li>
+    <li>屏幕键盘能登录桌面，或笔记本电脑能连上它（问 IT 要 IP 和账号）</li>
+    <li>能上网下载模型（公司网络常要代理，问 IT）</li>
+    <li>硬盘剩余建议 &gt; 100GB（模型很大）</li>
+    <li>你有普通用户密码；需要时 IT 可输入管理员密码（sudo）</li>
+  </ul>
+  <div class="call w"><strong>若你完全没有账号</strong>：停在这里，先找 IT 开通。没有登录信息，后面一步都做不了。</div>
+</section>
+
+<section id="day1">
+  <h2>5. 第1天：学会「复制命令」</h2>
+  <div class="step"><div class="n">1</div><div>
+    <h3>打开终端（最快的办法是快捷键）</h3>
+    <p>Spark 装的是 Ubuntu 系统，桌面<strong>没有 Windows 那样的左下角开始菜单</strong>，别去左下角找。用下面任意一种：</p>
+    <ol>
+      <li><strong>推荐：</strong>直接按键盘 <span class="kbd">Ctrl</span> + <span class="kbd">Alt</span> + <span class="kbd">T</span>（三个键一起按）</li>
+      <li>或者：按一下键盘左下角的 <span class="kbd">⊞ Windows 徽标键</span>（Ubuntu 里叫 Super 键），屏幕出现搜索框，输入 <code>terminal</code>，回车</li>
+      <li>或者：在桌面空白处点<strong>鼠标右键</strong>，看有没有「在终端中打开 / Open in Terminal」</li>
+    </ol>
+    <div class="see"><strong>你应该看到：</strong>弹出一个深色（或浅色）窗口，里面有一行字，形如 <code>用户名@主机名:~$</code>，后面有个小方块在一闪一闪。那个闪的东西叫光标，表示「可以打字了」。</div>
+
+    <figure class="shot">
+      <img src="images/01-terminal.png" alt="终端窗口真实截图" onload="this.closest('figure').classList.add('hasimg')">
+      <div class="wire">
+<svg viewBox="0 0 620 250" role="img" aria-label="终端窗口示意图">
+  <rect x="10" y="20" width="420" height="200" rx="10" fill="#18202c" stroke="#0d1218"/>
+  <rect x="10" y="20" width="420" height="30" rx="10" fill="#2b3543"/>
+  <rect x="10" y="42" width="420" height="10" fill="#2b3543"/>
+  <circle cx="30" cy="35" r="5.5" fill="#ff5f57"/><circle cx="48" cy="35" r="5.5" fill="#febc2e"/><circle cx="66" cy="35" r="5.5" fill="#28c840"/>
+  <text x="220" y="40" fill="#c3cbd6" font-size="12" text-anchor="middle">用户名@spark: ~</text>
+  <text x="28" y="80" fill="#7fe3b8" font-size="13" font-family="monospace">用户名@spark</text>
+  <text x="128" y="80" fill="#cfd8e3" font-size="13" font-family="monospace">:</text>
+  <text x="136" y="80" fill="#8ab6ff" font-size="13" font-family="monospace">~</text>
+  <text x="148" y="80" fill="#cfd8e3" font-size="13" font-family="monospace">$</text>
+  <rect x="160" y="69" width="9" height="15" fill="#e8eef7"/>
+  <text x="447" y="76" font-size="12" fill="#8a4b08">← 这一行叫「提示符」</text>
+  <text x="447" y="93" font-size="12" fill="#8a4b08">   闪动的方块 = 光标</text>
+  <text x="447" y="110" font-size="12" fill="#8a4b08">   在这里粘贴命令</text>
+  <path d="M440 72 L 176 74" stroke="#8a4b08" stroke-width="1.2" fill="none"/>
+  <text x="28" y="130" fill="#5f6b7a" font-size="12" font-family="monospace">（这里以下是空白，正常）</text>
+  <rect x="447" y="150" width="163" height="62" rx="8" fill="#fff4e5" stroke="#e0c9a6"/>
+  <text x="456" y="170" font-size="11.5" fill="#8a4b08">粘贴快捷键：</text>
+  <text x="456" y="188" font-size="11.5" fill="#8a4b08">Ctrl+Shift+V</text>
+  <text x="456" y="204" font-size="11.5" fill="#8a4b08">或点鼠标右键→粘贴</text>
+</svg>
+      </div>
+      <figcaption><span class="tag"></span>图 1 · 终端窗口长什么样。颜色可能是黑底白字或白底黑字，<strong>都正常</strong>；关键是能找到那一行以 <code>$</code> 结尾的提示符。</figcaption>
+    </figure>
+
+    <div class="err"><strong>三个键按了没反应？</strong>说明这台机器可能没接显示器、你其实是从自己电脑远程连过去的。那种情况下你面前的窗口<strong>本身就是终端</strong>，不用再开，直接看第 2 步。</div>
+  </div></div>
+
+  <div class="step"><div class="n">1.5</div><div>
+    <h3>先练一次「复制 → 粘贴 → 回车」</h3>
+    <p>这是本教程你唯一必须练熟的动作。拿下面这条无害的命令练手：</p>
+<pre><code>echo 我会用终端了</code></pre>
+    <ol>
+      <li>用鼠标<strong>选中</strong>上面黑框里的整行字（从 <code>echo</code> 开头拖到最后）</li>
+      <li>按 <span class="kbd">Ctrl</span> + <span class="kbd">C</span> 复制</li>
+      <li>点一下终端窗口（让它变成当前窗口）</li>
+      <li>按 <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">V</span> 粘贴。<strong>注意有 Shift</strong>，终端里的粘贴和别处不一样</li>
+      <li>按 <span class="kbd">Enter</span> 回车</li>
+    </ol>
+    <div class="see"><strong>你应该看到：</strong>下一行原样打印出「我会用终端了」，然后又出现一个新的 <code>$</code> 提示符。这说明你已经完整掌握了后面所有步骤需要的全部操作技能。</div>
+    <div class="err"><strong>粘贴不进去：</strong>改用鼠标右键点终端窗口，菜单里选「粘贴 / Paste」。</div>
+  </div></div>
+  <div class="step"><div class="n">2</div><div>
+    <h3>测试「我能不能运行 Docker」</h3>
+    <p>把下面整行复制，在终端里右键粘贴（或 Ctrl+Shift+V），按回车：</p>
+<pre><code>docker ps</code></pre>
+    <div class="see"><strong>成功：</strong>出现表格表头（CONTAINER ID 等），哪怕下面是空的也行。</div>
+    <div class="err"><strong>若提示 permission denied：</strong>把下面两行依次粘贴回车（第二行可能要输入密码，输入时屏幕不一定显示星号，正常）：
+<pre><code>sudo usermod -aG docker $USER
+newgrp docker
+docker ps</code></pre>
+    若仍失败：请<strong>注销并重新登录</strong>后再试 <code>docker ps</code>，或请 IT 协助。（官方 playbook 也提示可能需要重新登录。）
+    </div>
+  </div></div>
+  <div class="step"><div class="n">3</div><div>
+    <h3>看一下显卡是否正常</h3>
+<pre><code>nvidia-smi</code></pre>
+    <div class="see"><strong>成功：</strong>看到 NVIDIA 字样、驱动版本、一张表格。</div>
+    <div class="err"><strong>失败：</strong>不要自己乱装驱动。找 IT / 供应商按 DGX Dashboard 更新系统。</div>
+  </div></div>
+  <div class="call o"><strong>第1天验收：</strong><code>docker ps</code> 和 <code>nvidia-smi</code> 都能跑通。</div>
+</section>
+
+<section id="day2">
+  <h2>6. 第2天：装上「聊天网页」（Open WebUI）</h2>
+  <p>这是一个浏览器里用的聊天界面，后面知识库也在这里用。官方同类做法见 NVIDIA Open WebUI Playbook。</p>
+
+  <div class="step"><div class="n">1</div><div>
+    <h3>下载软件盒子（只要做一次，时间看网速）</h3>
+<pre><code>docker pull ghcr.io/open-webui/open-webui:ollama</code></pre>
+    <div class="see">终端不断刷进度；最后回到提示符且没有红色 error。</div>
+    <div class="err">若长时间不动：检查网络/代理。可多等一会；失败就再执行同一条。</div>
+  </div></div>
+
+  <div class="step"><div class="n">2</div><div>
+    <h3>启动聊天服务</h3>
+    <div class="call w">
+      <strong>先看这里，能省你半小时。</strong>下面这条命令很长。教程里为了好读把它<strong>拆成了 5 行</strong>，每行末尾那个反斜杠 <code>\</code> 的意思是「还没完，下一行接着」。
+      拆行版必须<strong>一次全选 5 行一起复制</strong>，只复制一行会报错。
+      <br><strong>怕出错就直接用下面的「单行版」</strong>——效果完全一样，且不可能复制错。
+    </div>
+    <p><strong>推荐给 0 基础：单行版</strong>（很长，会自动横向滚动，但请务必<strong>全选整行</strong>）</p>
+<pre><code>docker run -d -p 8080:8080 --gpus=all --restart unless-stopped -v open-webui:/app/backend/data -v open-webui-ollama:/root/.ollama --name open-webui ghcr.io/open-webui/open-webui:ollama</code></pre>
+    <p class="alt">全选小技巧：在黑框里点一下，然后按 <span class="kbd">Ctrl</span> + <span class="kbd">A</span> 可能会选中整个网页；更稳的做法是在这一行的开头按住鼠标左键，一直拖到最右边尽头再松手。</p>
+    <p><strong>拆行版</strong>（给习惯了的人看，5 行一起复制）：</p>
+<pre><code>docker run -d -p 8080:8080 --gpus=all \
+  --restart unless-stopped \
+  -v open-webui:/app/backend/data \
+  -v open-webui-ollama:/root/.ollama \
+  --name open-webui ghcr.io/open-webui/open-webui:ollama</code></pre>
+    <div class="see"><strong>成功：</strong>终端吐出一长串看不懂的字母数字（大约 64 位），然后回到 <code>$</code> 提示符。那串字符是这个「软件盒子」的编号，你不需要记它。</div>
+    <div class="err"><strong>报错含 <code>is already in use by container</code>：</strong>说明之前已经建过一个同名的了。执行 <code>docker start open-webui</code> 直接启动它即可，不用重建。</div>
+    <div class="call"><strong>顺便解释一下这条命令干了什么</strong>（不理解也不影响操作）：<code>-p 8080:8080</code> 是开一个门牌号 8080 让浏览器能进来；<code>--gpus=all</code> 是允许它用显卡；<code>--restart unless-stopped</code> 是<strong>开机自动恢复</strong>，漏了这个 Spark 一重启服务就没了，同事会以为系统坏了；两个 <code>-v</code> 是把数据存在机器上的固定位置，这样删掉容器数据也还在。</div>
+  </div></div>
+
+  <div class="step"><div class="n">3</div><div>
+    <h3>用浏览器打开</h3>
+    <ol>
+      <li>若你就在 Spark 本机：打开浏览器，地址栏输入 <code>http://localhost:8080</code></li>
+      <li>若在自己笔记本电脑：问 IT 要 Spark 的 IP，输入 <code>http://IP地址:8080</code>（例：<code>http://192.168.1.20:8080</code>）</li>
+    </ol>
+    <div class="see">出现 Open WebUI 欢迎页 / 创建管理员账号页面。</div>
+    <div class="err">打不开：① 确认第2步容器在跑：<code>docker ps</code> 里有 open-webui；② 公司防火墙是否拦了 8080；③ IP 是否写错。</div>
+    <div class="call w">若你用笔记本电脑通过 <strong>NVIDIA Sync</strong> 按官方远程 playbook 启动，浏览器可能是 <code>http://localhost:12000</code>。本教程默认「在 Spark 本机桌面直接跑」用 8080。</div>
+  </div></div>
+
+  <div class="step"><div class="n">4</div><div>
+    <h3>创建管理员账号</h3>
+    <ol>
+      <li>点 Get Started / 开始</li>
+      <li>填写姓名、邮箱、密码（密码请自己记住，本教程不会替你存）</li>
+      <li>创建完成进入主界面</li>
+    </ol>
+    <div class="call w">这是本地账号。第一个注册的通常是管理员，请妥善保管。</div>
+  </div></div>
+  <div class="call o"><strong>第2天验收：</strong>浏览器能打开聊天界面，且已登录。</div>
+</section>
+
+<section id="day3">
+  <h2>7. 第3天：下载模型并真正聊天</h2>
+
+  <p>动手之前，先花一分钟认识这个界面。后面所有操作都在这五个位置里完成，认准了就不会迷路。</p>
+  <figure class="shot">
+    <img src="images/02-webui-main.png" alt="Open WebUI 主界面真实截图" onload="this.closest('figure').classList.add('hasimg')">
+    <div class="wire">
+<svg viewBox="0 0 660 330" role="img" aria-label="Open WebUI 主界面示意图">
+  <rect x="8" y="8" width="644" height="314" rx="10" fill="#fff" stroke="#c9c2b4"/>
+  <!-- 左侧栏 -->
+  <rect x="8" y="8" width="150" height="314" rx="10" fill="#f1ede5"/>
+  <rect x="148" y="8" width="10" height="314" fill="#f1ede5"/>
+  <rect x="22" y="26" width="122" height="26" rx="6" fill="#0b5f4f"/>
+  <text x="83" y="43" font-size="11.5" fill="#fff" text-anchor="middle">＋ 新对话</text>
+  <rect x="22" y="62" width="122" height="16" rx="4" fill="#ddd6c8"/>
+  <rect x="22" y="84" width="122" height="16" rx="4" fill="#ddd6c8"/>
+  <text x="22" y="120" font-size="10" fill="#7a7264">历史对话</text>
+  <rect x="22" y="128" width="122" height="13" rx="3" fill="#e6e0d4"/>
+  <rect x="22" y="146" width="122" height="13" rx="3" fill="#e6e0d4"/>
+  <rect x="22" y="240" width="122" height="26" rx="6" fill="#dceee7" stroke="#9fc9bb"/>
+  <text x="83" y="257" font-size="11" fill="#0b5f4f" text-anchor="middle">工作区 / Workspace</text>
+  <circle cx="36" cy="296" r="11" fill="#1d4d73"/>
+  <text x="36" y="300" font-size="10" fill="#fff" text-anchor="middle">我</text>
+  <text x="54" y="300" font-size="10.5" fill="#3a3a3a">你的账号</text>
+  <!-- 顶部模型选择 -->
+  <rect x="176" y="24" width="230" height="28" rx="7" fill="#fff" stroke="#0b5f4f" stroke-width="1.6"/>
+  <text x="190" y="43" font-size="11.5" fill="#17191b">选择模型 Select a model  ▾</text>
+  <!-- 中间对话区 -->
+  <rect x="176" y="72" width="460" height="180" rx="8" fill="#fbfaf6" stroke="#e4ded2" stroke-dasharray="4 3"/>
+  <text x="406" y="168" font-size="12" fill="#a09786" text-anchor="middle">（对话内容显示在这块区域）</text>
+  <!-- 输入框 -->
+  <rect x="176" y="268" width="460" height="40" rx="10" fill="#fff" stroke="#c9c2b4"/>
+  <text x="192" y="292" font-size="11.5" fill="#a09786">在这里输入你的问题…</text>
+  <circle cx="612" cy="288" r="13" fill="#0b5f4f"/>
+  <text x="612" y="293" font-size="12" fill="#fff" text-anchor="middle">↑</text>
+  <text x="256" y="262" font-size="10.5" fill="#8a4b08">＋ 或 # ← 挂知识库、传文件在这</text>
+  <!-- 右上角头像 -->
+  <circle cx="622" cy="38" r="14" fill="#1d4d73"/>
+  <text x="622" y="42" font-size="10" fill="#fff" text-anchor="middle">我</text>
+  <!-- 编号气泡（贴在各元素外侧，避免遮挡） -->
+  <g font-size="11" font-weight="700">
+    <circle cx="145" cy="24" r="9" fill="#8a4b08" stroke="#fff" stroke-width="1.5"/><text x="145" y="28" fill="#fff" text-anchor="middle">1</text>
+    <circle cx="174" cy="22" r="9" fill="#8a4b08" stroke="#fff" stroke-width="1.5"/><text x="174" y="26" fill="#fff" text-anchor="middle">2</text>
+    <circle cx="174" cy="266" r="9" fill="#8a4b08" stroke="#fff" stroke-width="1.5"/><text x="174" y="270" fill="#fff" text-anchor="middle">3</text>
+    <circle cx="145" cy="238" r="9" fill="#8a4b08" stroke="#fff" stroke-width="1.5"/><text x="145" y="242" fill="#fff" text-anchor="middle">4</text>
+    <circle cx="601" cy="24" r="9" fill="#8a4b08" stroke="#fff" stroke-width="1.5"/><text x="601" y="28" fill="#fff" text-anchor="middle">5</text>
+  </g>
+</svg>
+    </div>
+    <figcaption><span class="tag"></span>图 2 · Open WebUI 五个关键位置。
+      <strong>①</strong> 新对话按钮（左上）·
+      <strong>②</strong> 模型选择器（正上方，第 3 天用）·
+      <strong>③</strong> 输入框与 ＋/# 号（挂知识库用，第 4 天用）·
+      <strong>④</strong> 工作区入口（建知识库用）·
+      <strong>⑤</strong> 右上角头像（进设置与管理面板用）。
+      <br>不同版本图标位置可能微调，但<strong>这五样一定都在</strong>——找不到时按「左上角、正上方、最底部、左侧栏、右上角」这个顺序扫一遍。
+    </figcaption>
+  </figure>
+
+  <div class="step"><div class="n">1</div><div>
+    <h3>拉取一个模型（第一次会较大）</h3>
+    <ol>
+      <li>点上图 <strong>②</strong> 的位置：界面正上方的 <strong>Select a model</strong> / 选择模型</li>
+      <li>输入例如：<code>gpt-oss:20b</code> 或 <code>qwen3.6:latest</code>（名称以界面提示为准）</li>
+      <li>出现 Pull / 下载 按钮就点它</li>
+      <li>等待进度到 100%（可能几分钟到几十分钟）</li>
+    </ol>
+    <div class="err">磁盘不足会失败：删掉不用的大文件，或换更小的模型名再试。</div>
+  </div></div>
+  <div class="step"><div class="n">2</div><div>
+    <h3>发第一条消息</h3>
+    <ol>
+      <li>确认已选中刚下载的模型</li>
+      <li>在底部输入框输入：<code>用三句话介绍你自己，并说明你运行在本地。</code></li>
+      <li>按回车</li>
+    </ol>
+    <div class="see">几秒到半分钟后开始出字。第一次加载模型可能更慢，属正常。</div>
+  </div></div>
+  <div class="call o"><strong>第3天验收：</strong>你能稳定多轮对话；知道如何换模型。</div>
+</section>
+
+<section id="day4">
+  <h2>8. 第4天：让 AI 回答「你们公司文件」里的内容</h2>
+  <p>这就是企业用得最多的生产力：<strong>知识库问答</strong>。详细加练见 <a href="rag-productivity-tutorial.html">知识库专题（保姆级）</a>。</p>
+  <div class="step"><div class="n">1</div><div>
+    <h3>准备 5–20 个文件</h3>
+    <ul>
+      <li>格式优先：PDF（可选中文字）、Word 另存 PDF、Markdown、TXT</li>
+      <li>内容建议：请假制度、报销FAQ、某设备点检表、常用操作说明</li>
+      <li>先不要放机密</li>
+    </ul>
+  </div></div>
+  <div class="call w">
+    <strong>停！这是全教程最容易失败的一步，请不要跳过。</strong>
+    Open WebUI 出厂自带的「找资料模型」（专业叫<strong>嵌入模型</strong>）叫 <code>all-MiniLM-L6-v2</code>，它<strong>只擅长英文</strong>。
+    如果你不换掉它就直接传中文制度文件，结果会是：文件里明明白纸黑字写着，AI 却说找不到。
+    <br>很多人到这一步以为「这 AI 好笨」就放弃了，其实<strong>只是这一个设置没改</strong>。
+  </div>
+
+  <div class="step"><div class="n">2</div><div>
+    <h3>换成中文能用的「找资料模型」</h3>
+    <p>先打个比方帮你理解在做什么：嵌入模型相当于<strong>图书管理员</strong>。它负责把你的文件按内容归类编号，你提问时它去把最相关的几页抽出来，交给 AI 作答。默认那位管理员只认识英文书，中文书在他眼里全是乱码。我们要换一位认识中文的。</p>
+    <ol>
+      <li>点界面<strong>右上角的头像</strong>（图 2 的 ⑤）</li>
+      <li>选 <strong>Settings / 设置</strong></li>
+      <li>在弹出的窗口里找 <strong>Admin Panel / 管理面板</strong>（只有管理员账号能看到；如果你没有，说明你用的不是第 2 天创建的那个账号）</li>
+      <li>左侧点 <strong>Documents / 文档</strong></li>
+      <li>找到 <strong>Embedding Model / 嵌入模型</strong> 那一栏，把里面原有的字<strong>全部删掉</strong>，改填：<code>BAAI/bge-m3</code></li>
+      <li>点 <strong>Save / 保存</strong>，等它下载完（首次需要联网，公司网络要代理时请找 IT）</li>
+    </ol>
+
+    <figure class="shot">
+      <img src="images/03-admin-documents.png" alt="管理面板文档设置真实截图" onload="this.closest('figure').classList.add('hasimg')">
+      <div class="wire">
+<svg viewBox="0 0 660 300" role="img" aria-label="管理面板文档设置页示意图">
+  <rect x="8" y="8" width="644" height="284" rx="10" fill="#fff" stroke="#c9c2b4"/>
+  <rect x="8" y="8" width="644" height="34" rx="10" fill="#f1ede5"/>
+  <rect x="8" y="34" width="644" height="8" fill="#f1ede5"/>
+  <text x="24" y="30" font-size="12.5" font-weight="700" fill="#17191b">管理面板 Admin Panel</text>
+  <text x="628" y="30" font-size="14" fill="#7a7264" text-anchor="end">✕</text>
+  <!-- 左侧设置菜单 -->
+  <rect x="8" y="42" width="150" height="250" fill="#faf8f3"/>
+  <rect x="20" y="56" width="126" height="20" rx="5" fill="#eee8dd"/><text x="30" y="70" font-size="10.5" fill="#5a636c">通用 General</text>
+  <rect x="20" y="82" width="126" height="20" rx="5" fill="#eee8dd"/><text x="30" y="96" font-size="10.5" fill="#5a636c">连接 Connections</text>
+  <rect x="20" y="108" width="126" height="20" rx="5" fill="#eee8dd"/><text x="30" y="122" font-size="10.5" fill="#5a636c">模型 Models</text>
+  <rect x="20" y="134" width="126" height="22" rx="5" fill="#0b5f4f"/><text x="30" y="149" font-size="10.5" font-weight="700" fill="#fff">文档 Documents</text>
+  <rect x="20" y="162" width="126" height="20" rx="5" fill="#eee8dd"/><text x="30" y="176" font-size="10.5" fill="#5a636c">用户 Users</text>
+  <circle cx="160" cy="145" r="9" fill="#8a4b08" stroke="#fff" stroke-width="1.5"/><text x="160" y="149" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+  <!-- 右侧内容 -->
+  <text x="180" y="66" font-size="11.5" font-weight="700" fill="#17191b">Embedding Model Engine</text>
+  <rect x="180" y="74" width="180" height="24" rx="6" fill="#fff" stroke="#c9c2b4"/>
+  <text x="190" y="90" font-size="10.5" fill="#5a636c">Default (SentenceTransformers)</text>
+  <text x="180" y="126" font-size="11.5" font-weight="700" fill="#17191b">Embedding Model ← 改这一栏</text>
+  <rect x="180" y="134" width="300" height="28" rx="6" fill="#fff" stroke="#0b5f4f" stroke-width="1.8"/>
+  <text x="192" y="152" font-size="11.5" font-family="monospace" fill="#17191b">BAAI/bge-m3</text>
+  <circle cx="492" cy="148" r="9" fill="#8a4b08" stroke="#fff" stroke-width="1.5"/><text x="492" y="152" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+  <text x="180" y="180" font-size="10" fill="#8a4b08">原来这里是 all-MiniLM-L6-v2（英文模型），删掉重填</text>
+  <rect x="180" y="196" width="76" height="26" rx="6" fill="#0b5f4f"/>
+  <text x="218" y="213" font-size="11" fill="#fff" text-anchor="middle">Save 保存</text>
+  <circle cx="268" cy="209" r="9" fill="#8a4b08" stroke="#fff" stroke-width="1.5"/><text x="268" y="213" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+  <rect x="180" y="240" width="300" height="42" rx="8" fill="#fff4e5" stroke="#e0c9a6"/>
+  <rect x="192" y="252" width="86" height="24" rx="6" fill="#8a4b08"/>
+  <text x="235" y="268" font-size="10.5" fill="#fff" text-anchor="middle">Reindex 重建</text>
+  <text x="288" y="262" font-size="10" fill="#8a4b08">已经传过文件的话</text>
+  <text x="288" y="275" font-size="10" fill="#8a4b08">换完模型必须点这个</text>
+  <circle cx="178" cy="248" r="9" fill="#8a4b08" stroke="#fff" stroke-width="1.5"/><text x="178" y="252" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+</svg>
+      </div>
+      <figcaption><span class="tag"></span>图 3 · 换嵌入模型的四步位置。<strong>①</strong> 左侧菜单进 Documents ·
+        <strong>②</strong> Embedding Model 栏填 <code>BAAI/bge-m3</code> ·
+        <strong>③</strong> 点 Save ·
+        <strong>④</strong> 只有「之前已经传过文件」才需要点 Reindex。
+      </figcaption>
+    </figure>
+
+    <div class="see"><strong>成功：</strong>页面上显示的模型名变成了 <code>BAAI/bge-m3</code>，没有红色报错。</div>
+    <div class="err"><strong>保存后一直转圈或报下载失败：</strong>是联网下载模型被挡了。请 IT 确认能访问 huggingface.co，或改填体积更小的 <code>BAAI/bge-small-zh-v1.5</code> 再试。</div>
+    <div class="call o">
+      <strong>按本教程的顺序做，你可以跳过 Reindex。</strong>因为我们是「先换模型、后传文件」，新传的文件本来就会用新模型。
+      只有当你已经传过文件、事后才想起换模型时，才必须点一次 Reindex（重建索引）——不点的话新旧两套编号对不上，检索会比之前更乱。
+    </div>
+  </div></div>
+
+  <div class="step"><div class="n">3</div><div>
+    <h3>建一个知识库集合并上传文件</h3>
+    <ol>
+      <li>回到主界面，点左侧栏的 <strong>工作区 / Workspace</strong>（图 2 的 ④）</li>
+      <li>选 <strong>知识库 / Knowledge</strong></li>
+      <li>点 <strong>＋</strong> 或 <strong>Create / 新建</strong></li>
+      <li>名称填：<code>行政FAQ-测试</code>，描述填：<code>仅测试，非机密</code>，保存</li>
+      <li>进入这个集合，点 <strong>上传 / Upload</strong>，<strong>先只传 3–5 个文件</strong>（少传好排查）</li>
+      <li>等每个文件的状态变成「完成 / Ready / 已索引」</li>
+    </ol>
+    <div class="see"><strong>成功：</strong>集合里能看到你的文件名列表。<strong>列表是空的就不要往下做</strong>，先解决上传问题。</div>
+    <div class="err"><strong>传上去了但后面怎么问都搜不到：</strong>八成这个 PDF 是<strong>扫描件</strong>（拍照或扫描出来的，本质是图片）。判断方法：用鼠标去<strong>选中 PDF 里的文字</strong>，选不中就是图片版，等于传了张白纸。解决办法是找回原始的 Word/Excel 文件，或请 IT 做文字识别（OCR）。</div>
+  </div></div>
+  <div class="step"><div class="n">4</div><div>
+    <h3>提问时把知识库「挂上去」</h3>
+    <p><strong>这一步最容易被漏。</strong>建好知识库不等于 AI 会自动去看——每次新对话都要挂一次，就像开会前要把资料递给发言人。</p>
+    <ol>
+      <li>点左上角 <strong>＋ 新对话</strong>（图 2 的 ①）</li>
+      <li>在正上方选好模型（图 2 的 ②）</li>
+      <li>把光标点进最底部输入框，<strong>先打一个 <code>#</code> 号</strong>（英文井号）</li>
+      <li>会弹出一个小列表，里面有你刚建的 <code>行政FAQ-测试</code>，用鼠标点它</li>
+      <li>输入框上方出现一个小标签，写着知识库的名字——<strong>看到这个标签才算挂上了</strong></li>
+      <li>接着输入问题，回车</li>
+    </ol>
+
+    <figure class="shot">
+      <img src="images/04-attach-knowledge.png" alt="对话中挂载知识库真实截图" onload="this.closest('figure').classList.add('hasimg')">
+      <div class="wire">
+<svg viewBox="0 0 660 250" role="img" aria-label="对话中挂载知识库示意图">
+  <rect x="8" y="8" width="644" height="234" rx="10" fill="#fff" stroke="#c9c2b4"/>
+  <!-- 弹出的选择列表 -->
+  <rect x="180" y="20" width="250" height="88" rx="8" fill="#fff" stroke="#0b5f4f" stroke-width="1.6"/>
+  <text x="192" y="38" font-size="10" fill="#7a7264">选择知识库</text>
+  <rect x="188" y="46" width="234" height="24" rx="5" fill="#dceee7"/>
+  <text x="198" y="62" font-size="11" fill="#0b5f4f">📚 行政FAQ-测试</text>
+  <rect x="188" y="74" width="234" height="24" rx="5" fill="#f4f1ea"/>
+  <text x="198" y="90" font-size="11" fill="#5a636c">📚 （其他集合）</text>
+  <circle cx="172" cy="58" r="9" fill="#8a4b08" stroke="#fff" stroke-width="1.5"/><text x="172" y="62" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+  <!-- 已挂载标签 -->
+  <rect x="180" y="128" width="132" height="22" rx="11" fill="#dceee7" stroke="#0b5f4f"/>
+  <text x="246" y="143" font-size="10.5" fill="#0b5f4f" text-anchor="middle">📚 行政FAQ-测试  ✕</text>
+  <text x="322" y="143" font-size="10.5" fill="#8a4b08">← 看到这个标签才算挂上</text>
+  <circle cx="172" cy="139" r="9" fill="#8a4b08" stroke="#fff" stroke-width="1.5"/><text x="172" y="143" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+  <!-- 输入框 -->
+  <rect x="180" y="160" width="440" height="46" rx="10" fill="#fff" stroke="#c9c2b4"/>
+  <text x="196" y="188" font-size="13" font-family="monospace" fill="#17191b">#</text>
+  <rect x="206" y="177" width="8" height="14" fill="#17191b"/>
+  <text x="226" y="188" font-size="11" fill="#a09786">先打井号，再选，再输入问题…</text>
+  <circle cx="598" cy="183" r="13" fill="#0b5f4f"/><text x="598" y="188" font-size="12" fill="#fff" text-anchor="middle">↑</text>
+  <circle cx="172" cy="183" r="9" fill="#8a4b08" stroke="#fff" stroke-width="1.5"/><text x="172" y="187" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+  <text x="180" y="228" font-size="10.5" fill="#5a636c">找不到 # 号功能？改点输入框左边的 ＋ 号，菜单里选 Knowledge / 知识库，效果一样。</text>
+</svg>
+      </div>
+      <figcaption><span class="tag"></span>图 4 · 挂知识库的三步：<strong>①</strong> 输入框里先打 <code>#</code> ·
+        <strong>②</strong> 在弹出列表里点你的集合 · <strong>③</strong> 确认出现了带集合名的小标签。
+        <br>没有出现标签就直接提问的话，AI 是在<strong>凭空瞎编</strong>，不是在读你的文件。
+      </figcaption>
+    </figure>
+
+    <p>然后复制这段「防瞎编」模板，把最后一行换成你自己的问题：</p>
+<pre><code>请只根据我挂载的知识库文件回答。
+如果文件里没有依据，请直接说「知识库中未找到」，不要猜。
+回答完请在末尾列出你依据的文件名。
+问题：报销机票需要附哪些材料？</code></pre>
+    <div class="see"><strong>理想情况：</strong>答案正确，并且末尾真的列出了文件名。</div>
+    <div class="err"><strong>答非所问，按这个顺序查：</strong>① 输入框上方有没有那个知识库小标签（最常见的原因就是没挂）；② 文件列表里文件真的在吗；③ 你问的这件事文件里真的写了吗（自己先翻一遍确认）；④ 嵌入模型换成中文的了吗；⑤ PDF 是不是扫描件。</div>
+  </div></div>
+  <div class="call o"><strong>第4天验收：</strong>至少 5 个问题里有 3 个能对上文件内容，且回答末尾能列出文件名。</div>
+</section>
+
+<section id="day5">
+  <h2>9. 第5天：给同事用（仍保持简单）</h2>
+
+  <div class="call w">
+    <strong>推广前必须先知道这件事，否则第一天就会被投诉「登不进去」。</strong>
+    Open WebUI 在<strong>第一个账号（也就是你）注册完成后，会自动关闭开放注册</strong>。
+    而且就算重新打开注册，新账号默认是 <code>pending</code>（待审批）状态，管理员不点通过就进不去。
+    <br>所以同事说「注册不了」「注册完进不去」，<strong>都不是故障，是设计如此</strong>——需要你去管理面板里建号或审批。
+  </div>
+
+  <div class="step"><div class="n">1</div><div>
+    <h3>给同事开账号</h3>
+    <ol>
+      <li>点右上角头像（图 2 的 ⑤）→ <strong>Settings 设置</strong> → <strong>Admin Panel 管理面板</strong></li>
+      <li>左侧点 <strong>Users 用户</strong></li>
+      <li>点 <strong>＋ Add User / 添加用户</strong>，填同事的姓名、邮箱、初始密码</li>
+      <li>角色（Role）选 <strong>user 普通用户</strong>，<span style="color:#8a4b08"><strong>千万不要选 admin</strong></span></li>
+      <li>把邮箱和初始密码发给同事，让他登录后自己改密码</li>
+    </ol>
+
+    <figure class="shot">
+      <img src="images/05-admin-users.png" alt="管理面板用户管理真实截图" onload="this.closest('figure').classList.add('hasimg')">
+      <div class="wire">
+<svg viewBox="0 0 660 230" role="img" aria-label="管理面板用户列表示意图">
+  <rect x="8" y="8" width="644" height="214" rx="10" fill="#fff" stroke="#c9c2b4"/>
+  <rect x="8" y="8" width="150" height="214" fill="#faf8f3"/>
+  <rect x="20" y="22" width="126" height="20" rx="5" fill="#eee8dd"/><text x="30" y="36" font-size="10.5" fill="#5a636c">通用 General</text>
+  <rect x="20" y="48" width="126" height="20" rx="5" fill="#eee8dd"/><text x="30" y="62" font-size="10.5" fill="#5a636c">文档 Documents</text>
+  <rect x="20" y="74" width="126" height="22" rx="5" fill="#0b5f4f"/><text x="30" y="89" font-size="10.5" font-weight="700" fill="#fff">用户 Users</text>
+  <circle cx="160" cy="85" r="9" fill="#8a4b08" stroke="#fff" stroke-width="1.5"/><text x="160" y="89" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+  <rect x="530" y="22" width="106" height="26" rx="6" fill="#0b5f4f"/>
+  <text x="583" y="39" font-size="10.5" fill="#fff" text-anchor="middle">＋ 添加用户</text>
+  <circle cx="522" cy="20" r="9" fill="#8a4b08" stroke="#fff" stroke-width="1.5"/><text x="522" y="24" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+  <line x1="176" y1="62" x2="636" y2="62" stroke="#ddd6c8"/>
+  <text x="186" y="58" font-size="10" fill="#7a7264">姓名</text>
+  <text x="330" y="58" font-size="10" fill="#7a7264">邮箱</text>
+  <text x="500" y="58" font-size="10" fill="#7a7264">角色 Role</text>
+  <text x="186" y="86" font-size="11" fill="#17191b">你自己</text><text x="330" y="86" font-size="11" fill="#17191b">you@corp.com</text>
+  <rect x="496" y="74" width="52" height="18" rx="9" fill="#f7dede"/><text x="522" y="87" font-size="10" fill="#8a2020" text-anchor="middle">admin</text>
+  <text x="186" y="114" font-size="11" fill="#17191b">同事甲</text><text x="330" y="114" font-size="11" fill="#17191b">a@corp.com</text>
+  <rect x="496" y="102" width="52" height="18" rx="9" fill="#dceee7"/><text x="522" y="115" font-size="10" fill="#0b5f4f" text-anchor="middle">user</text>
+  <text x="186" y="142" font-size="11" fill="#17191b">同事乙</text><text x="330" y="142" font-size="11" fill="#17191b">b@corp.com</text>
+  <rect x="496" y="130" width="60" height="18" rx="9" fill="#fff4e5"/><text x="526" y="143" font-size="10" fill="#8a4b08" text-anchor="middle">pending</text>
+  <text x="566" y="143" font-size="10" fill="#8a4b08">← 点这里改成 user</text>
+  <circle cx="484" cy="139" r="9" fill="#8a4b08" stroke="#fff" stroke-width="1.5"/><text x="484" y="143" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+  <rect x="176" y="168" width="460" height="40" rx="8" fill="#fff4e5" stroke="#e0c9a6"/>
+  <text x="188" y="185" font-size="10.5" fill="#8a4b08">整个公司只应该有你一个 admin。同事一律给 user。</text>
+  <text x="188" y="200" font-size="10.5" fill="#8a4b08">显示 pending 的人是登不进去的，点一下角色改成 user 就放行了。</text>
+</svg>
+      </div>
+      <figcaption><span class="tag"></span>图 5 · 用户管理：<strong>①</strong> 左侧进 Users ·
+        <strong>②</strong> 右上角添加用户 · <strong>③</strong> 显示 <code>pending</code> 的人点一下角色改成 <code>user</code> 即可放行。
+      </figcaption>
+    </figure>
+  </div></div>
+
+  <div class="step"><div class="n">2</div><div>
+    <h3>确认同事真的能连上</h3>
+    <ol>
+      <li>让一位同事在<strong>自己电脑</strong>的浏览器输入 <code>http://Spark的IP:8080</code>（IP 问 IT）</li>
+      <li>能看到登录页 = 网络通了</li>
+      <li>打不开 = 多半是公司防火墙拦了 8080 端口，找 IT 放行</li>
+    </ol>
+  </div></div>
+
+  <div class="step"><div class="n">3</div><div>
+    <h3>发这段说明到群里（可直接复制）</h3>
+    <div class="card" style="background:#fbfaf6">
+      <p>【内部 AI 助手试用说明】</p>
+      <p>1. 浏览器打开：http://（管理员填 IP）:8080<br>
+      2. 用发给你的邮箱和密码登录，登录后请立刻改密码<br>
+      3. 上方选择模型（选管理员指定的那个）<br>
+      4. 输入框里先打一个 # 号，选中知识库「行政FAQ-测试」，看到标签出现再提问<br>
+      5. 提问时加一句：「只根据知识库回答，没有依据就说没有」<br>
+      6. <strong>重要：AI 可能答错，涉及报销、合同、安全的事项请务必人工核对原文</strong><br>
+      7. 答错了请截图发到群里，并说明你问的是什么</p>
+    </div>
+  </div></div>
+
+  <ul class="chk">
+    <li>先 3–8 人试点一周，不要一次全公司放开</li>
+    <li>只挂「测试知识库」，敏感文件先不放进去</li>
+    <li>建一个反馈群，收集答错的截图</li>
+  </ul>
+  <div class="call w">若公司网络策略严格，请 IT 用 VPN / Tailscale / NVIDIA Sync 隧道，不要把 8080 暴露到公网。另外提醒：<code>-p 8080:8080</code> 默认是对<strong>整个局域网</strong>开放的，不是只有知道地址的人能进，试点期建议请 IT 限制来源网段。</div>
+</section>
+
+<section id="day6">
+  <h2>10. 第6–7天：办公提效（同一界面就能做）</h2>
+  <div class="card">
+    <h3>可以直接复制用的提示词</h3>
+    <p><strong>周报：</strong>「根据以下要点，写成条理清晰的周报，含本周完成/风险/下周计划：……」</p>
+    <p><strong>会议纪要：</strong>「把下面聊天记录整理成：决议、负责人、截止日期：……」</p>
+    <p><strong>制度问答：</strong>「仅根据知识库回答；若没有依据就说不知道：……」</p>
+  </div>
+  <p>记住：生成的内容要人审再发出去。</p>
+</section>
+
+<section id="fix">
+  <h2>11. 常见问题急救</h2>
+  <table>
+    <thead><tr><th>现象</th><th>先做什么</th></tr></thead>
+    <tbody>
+      <tr><td>网页打不开</td><td><code>docker ps</code> 看 open-webui 是否在；重启：<code>docker start open-webui</code></td></tr>
+      <tr><td>模型下载失败</td><td>检查网络/磁盘；换小模型</td></tr>
+      <tr><td>回答很慢</td><td>第一次加载慢；或模型太大，换小模型</td></tr>
+      <tr><td>像内存不够</td><td>关掉其他占资源软件；可试：<code>sudo sh -c 'sync; echo 3 &gt; /proc/sys/vm/drop_caches'</code></td></tr>
+      <tr><td>答案胡说</td><td>必须绑定知识库；要求引用文件名；重要事项人工核对</td></tr>
+      <tr><td>想卸载重来</td><td><code>docker stop open-webui && docker rm open-webui</code>（会丢容器；数据在 volume 里，慎用删 volume）</td></tr>
+      <tr><td>中文问答老是找不到</td><td>八成是嵌入模型还是英文默认款：换中文模型 + 点 Reindex（见第4天提示）</td></tr>
+      <tr><td>重启后服务没了</td><td>建容器时漏了 <code>--restart unless-stopped</code>；先 <code>docker start open-webui</code>，有空重建容器补上</td></tr>
+    </tbody>
+  </table>
+
+  <h3>备份（重要，别等丢了才问）</h3>
+  <p>账号、知识库、设置都在 Docker volume 里。定期备份一次：</p>
+<pre><code># 备份到当前目录，生成 openwebui-backup.tar.gz
+docker run --rm -v open-webui:/data -v "$PWD":/backup alpine \
+  tar czf /backup/openwebui-backup.tar.gz -C /data .</code></pre>
+  <p>原始 PDF/Word 请另外在网盘或共享盘再存一份，不要只放在 Spark 上。</p>
+
+  <h3>你只需要记住的四条命令</h3>
+<pre><code># 1. 看服务在不在跑（列表里有 open-webui 就是在跑）
+docker ps
+
+# 2. 把停掉的服务重新启动
+docker start open-webui
+
+# 3. 出问题时看日志，整段发给 IT
+docker logs --tail 100 open-webui
+
+# 4. 重启服务（多数小毛病重启就好）
+docker restart open-webui</code></pre>
+
+  <h3 id="reset">彻底重来（搞砸了别慌，五分钟能回到干净状态）</h3>
+  <div class="call w">
+    <strong>先读这段再动手。</strong>下面第二种做法会<strong>永久删除</strong>你的账号、知识库和所有设置，删了找不回来。
+    如果里面有你不想丢的东西，请先执行上面的备份命令。
+  </div>
+  <p><strong>做法一：保留数据，只重建容器</strong>（推荐先试这个。适用于「装的时候漏了参数」「容器坏了」）</p>
+<pre><code>docker stop open-webui
+docker rm open-webui</code></pre>
+  <p>然后回到<a href="#day2">第 2 天</a>重新执行那条单行版 <code>docker run</code> 命令。你的账号和知识库都还在，登录后一切照旧。</p>
+
+  <p><strong>做法二：全部清空，当作新机器</strong>（只在做法一无效、或你想推倒重做时用）</p>
+<pre><code>docker stop open-webui
+docker rm open-webui
+docker volume rm open-webui open-webui-ollama</code></pre>
+  <div class="err"><strong>执行第三行之前请再确认一次：</strong>它会删掉账号、知识库、聊天记录、下载好的模型。模型要重新下载，可能又是几十分钟。</div>
+  <p>清空后同样回到<a href="#day2">第 2 天</a>重新开始，跟第一次装一模一样。</p>
+</section>
+
+<section id="next">
+  <h2>12. 学完本页后去哪里</h2>
+  <ol>
+    <li><a href="rag-productivity-tutorial.html"><strong>知识库专题保姆级</strong></a>：把第4天做成两周正式试点（考题、KPI、三条路径）</li>
+    <li><a href="index.html">入门总手册</a>：硬件参数、官方软件清单、学习地图</li>
+    <li><a href="enterprise.html">企业级进阶</a>：只有当你要给全部门正式上线（权限、监控、回滚）再学</li>
+  </ol>
+  <div class="call o"><strong>你可以宣称「会用 Spark 做生产力」的最低标准：</strong>自己能启动 Open WebUI；能维护一个部门知识库；能教同事提问；知道 AI 会错要核对。</div>
+</section>
+
+<section id="map">
+  <h2>13. 全部资料地图</h2>
+  <table>
+    <thead><tr><th>文件</th><th>适合谁</th><th>一句话</th></tr></thead>
+    <tbody>
+      <tr><td><code>zero-basis-full-guide.html</code></td><td>所有 0 基础的人（从这里开始）</td><td>七天学会用</td></tr>
+      <tr><td><code>rag-productivity-tutorial.html</code></td><td>要做知识库试点</td><td>最高频应用专题</td></tr>
+      <tr><td><code>index.html</code></td><td>想建立完整认知</td><td>总览与软件地图</td></tr>
+      <tr><td><code>enterprise.html</code></td><td>要正式上线治理</td><td>ACL/网关/SLO</td></tr>
+      <tr><td><code>checklist-print.html</code></td><td>照着做的人</td><td>A4 两页纸质检查表，贴机器旁</td></tr>
+      <tr><td><code>reliability-audit.html</code></td><td>要对上级负责的人</td><td>这套资料哪些能信、哪些要自己核</td></tr>
+      <tr><td><code>images\README.md</code></td><td>IT / 管理员</td><td>拍 5 张真截图替换示意图的清单</td></tr>
+      <tr><td><code>README.md</code></td><td>找文件入口</td><td>目录说明</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  <p>命令与界面文案可能随软件版本略有变化；以你屏幕实际按钮为准。官方参考：https://build.nvidia.com/spark</p>
+  <p>2026-08-05 · 非专业人员专用保姆级</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

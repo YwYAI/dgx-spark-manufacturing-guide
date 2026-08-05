@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NVIDIA DGX Spark 学习手册｜128GB 统一内存 · 生产力与制造应用</title>
+<style>
+  :root {
+    --bg: #f7f5f1;
+    --surface: #fffdf9;
+    --ink: #1a1c1e;
+    --muted: #5c6570;
+    --line: #d9d2c5;
+    --accent: #076678;
+    --accent-soft: #d6ebe8;
+    --warn: #8a4b08;
+    --warn-bg: #fff3e0;
+    --ok: #1b5e3b;
+    --ok-bg: #e6f4ec;
+    --code-bg: #1e2430;
+    --code-ink: #e8eef7;
+    --sidebar: 280px;
+    --serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --sans: "IBM Plex Sans", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "IBM Plex Mono", "Cascadia Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #e7f3f1 0%, transparent 55%),
+      radial-gradient(900px 500px at 100% 0%, #f3ebe0 0%, transparent 50%),
+      var(--bg);
+    line-height: 1.65;
+  }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { color: #044a56; }
+  .layout { display: grid; grid-template-columns: var(--sidebar) 1fr; min-height: 100vh; }
+  nav.toc {
+    position: sticky; top: 0; height: 100vh; overflow: auto;
+    padding: 1.25rem 1rem 2rem;
+    border-right: 1px solid var(--line);
+    background: rgba(255,253,249,.92);
+    backdrop-filter: blur(8px);
+  }
+  nav.toc .brand {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0 0 .35rem;
+  }
+  nav.toc .meta { font-size: .75rem; color: var(--muted); margin-bottom: 1rem; }
+  nav.toc ol { list-style: none; padding: 0; margin: 0; }
+  nav.toc > ol > li { margin: .35rem 0; }
+  nav.toc a {
+    display: block; padding: .28rem .45rem; border-radius: 6px;
+    color: var(--ink); text-decoration: none; font-size: .86rem;
+  }
+  nav.toc a:hover, nav.toc a:focus { background: var(--accent-soft); color: var(--accent); }
+  nav.toc .lvl2 { padding-left: .75rem; }
+  nav.toc .lvl2 a { font-size: .8rem; color: var(--muted); }
+  main { padding: 2rem clamp(1rem, 3vw, 3rem) 4rem; max-width: 920px; }
+  header.hero {
+    background: linear-gradient(145deg, #0b3d4a 0%, #076678 45%, #2a6f6a 100%);
+    color: #f5fbfa;
+    border-radius: 18px;
+    padding: 1.75rem 1.5rem 1.5rem;
+    margin-bottom: 1.75rem;
+    box-shadow: 0 16px 40px rgba(7,102,120,.22);
+  }
+  header.hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(1.55rem, 3vw, 2.15rem);
+    margin: 0 0 .6rem;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+  header.hero p { margin: .35rem 0; opacity: .95; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+  .badge {
+    font-size: .72rem; padding: .25rem .55rem; border-radius: 999px;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25);
+  }
+  h2 {
+    font-family: var(--serif);
+    font-size: 1.55rem;
+    margin: 2.4rem 0 .8rem;
+    padding-top: .4rem;
+    border-top: 1px solid var(--line);
+  }
+  h3 { font-size: 1.15rem; margin: 1.6rem 0 .55rem; color: #0f2f36; }
+  h4 { font-size: 1rem; margin: 1.2rem 0 .4rem; color: #244046; }
+  p, li { font-size: .97rem; }
+  .muted { color: var(--muted); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    margin: .9rem 0;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .75rem; }
+  .callout {
+    border-radius: 10px; padding: .85rem 1rem; margin: 1rem 0;
+    border-left: 4px solid var(--accent); background: var(--accent-soft);
+  }
+  .callout.warn { border-left-color: var(--warn); background: var(--warn-bg); color: #4a3008; }
+  .callout.ok { border-left-color: var(--ok); background: var(--ok-bg); color: #143526; }
+  .callout strong { display: inline-block; margin-right: .35rem; }
+  table {
+    width: 100%; border-collapse: collapse; font-size: .88rem;
+    background: var(--surface); margin: .8rem 0 1.1rem;
+    display: block; overflow-x: auto; white-space: nowrap;
+  }
+  th, td {
+    border: 1px solid var(--line); padding: .55rem .65rem;
+    text-align: left; white-space: normal; vertical-align: top;
+  }
+  th { background: #eef4f3; font-weight: 600; }
+  pre, code { font-family: var(--mono); }
+  pre {
+    background: var(--code-bg); color: var(--code-ink);
+    padding: .9rem 1rem; border-radius: 10px; overflow-x: auto;
+    font-size: .82rem; line-height: 1.5; margin: .7rem 0 1rem;
+  }
+  code {
+    font-size: .86em; background: #ece7de; padding: .08em .35em; border-radius: 4px;
+  }
+  pre code { background: transparent; padding: 0; color: inherit; }
+  .path {
+    display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: 1rem 0;
+  }
+  .path .step {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 999px; padding: .35rem .7rem; font-size: .8rem; font-weight: 600;
+  }
+  .path .arrow { color: var(--muted); }
+  .checklist { list-style: none; padding: 0; }
+  .checklist li {
+    padding: .45rem .6rem .45rem 1.9rem; position: relative;
+    border: 1px solid var(--line); border-radius: 8px; margin: .4rem 0;
+    background: var(--surface);
+  }
+  .checklist li::before {
+    content: "☐"; position: absolute; left: .55rem; top: .4rem; color: var(--accent);
+  }
+  footer.doc {
+    margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
+    font-size: .82rem; color: var(--muted);
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc {
+      position: relative; height: auto; max-height: 42vh;
+      border-right: none; border-bottom: 1px solid var(--line);
+    }
+  }
+  @media print {
+    nav.toc { display: none; }
+    .layout { grid-template-columns: 1fr; }
+    header.hero { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    a { text-decoration: none; color: inherit; }
+    a[href]::after { content: " (" attr(href) ")"; font-size: .75em; color: #666; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <div class="brand">DGX Spark 学习手册</div>
+  <div class="meta">128GB 统一内存 · 资料日期 2026-08</div>
+  <ol>
+    <li><a href="zero-basis-full-guide.html"><strong>★ 0基础保姆级（从这开始）</strong></a></li>
+    <li><a href="rag-productivity-tutorial.html"><strong>★ 知识库问答专题</strong></a></li>
+    <li><a href="enterprise.html"><strong>★ 企业级进阶</strong></a></li>
+    <li><a href="reliability-audit.html"><strong>★ 可靠性核查报告</strong></a></li>
+    <li><a href="#intro">1. 总览与价值最大化</a></li>
+    <li><a href="#productivity">2. 该做什么生产力应用</a></li>
+    <li><a href="#enterprise">3. 企业真实高频应用</a></li>
+    <li><a href="#hardware">4. 硬件与统一内存</a></li>
+    <li><a href="#stack">5. 官方软件栈与开源清单</a></li>
+    <li><a href="#path">6. 学习路径 L0–L5</a>
+      <ol class="lvl2">
+        <li><a href="#l0">L0 开箱</a></li>
+        <li><a href="#l1">L1 聊天</a></li>
+        <li><a href="#l2">L2 私有 RAG</a></li>
+        <li><a href="#l3a">L3a 生产推理</a></li>
+        <li><a href="#l3b">L3b 夜间微调</a></li>
+        <li><a href="#l4a">L4a Agent</a></li>
+        <li><a href="#l4b">L4b 视觉</a></li>
+        <li><a href="#l4c">L4c Isaac</a></li>
+        <li><a href="#l5">L5 进阶</a></li>
+      </ol>
+    </li>
+    <li><a href="#mfg">7. 制造场景地图</a></li>
+    <li><a href="#skills">8. 能力包 Skills</a></li>
+    <li><a href="#playbooks">9. 官方 Playbooks 索引</a></li>
+    <li><a href="#safety">10. 选型与安全</a></li>
+    <li><a href="#refs">11. 参考链接</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <h1>NVIDIA DGX Spark<br />自学与生产力发挥手册</h1>
+  <p>面向 GB10 + <strong>128GB 动态统一内存（UMA）</strong> 的桌面 AI 超算。</p>
+  <p style="margin-top:1rem;font-size:.95rem;background:rgba(0,0,0,.18);padding:.75rem 1rem;border-radius:10px;">
+    <strong>非专业 / 0基础请从这里开始（必读）：</strong><br />
+      <a href="zero-basis-full-guide.html" style="color:#fff;text-decoration:underline;font-size:1.05rem;">zero-basis-full-guide.html｜0基础保姆级七天上手</a>
+      （建议同时打印 <a href="checklist-print.html" style="color:#fff;text-decoration:underline;">纸质检查表</a>）<br />
+    然后：
+    <a href="rag-productivity-tutorial.html" style="color:#fff;text-decoration:underline;">知识库问答专题</a>
+    →
+    <a href="enterprise.html" style="color:#fff;text-decoration:underline;">企业级进阶</a>
+  </p>
+  <div class="badge-row">
+    <span class="badge">ARM64 / Grace Blackwell</span>
+    <span class="badge">官方 Playbooks 对齐</span>
+    <span class="badge">中文自学教程</span>
+    <span class="badge">可离线打开</span>
+  </div>
+</header>
+
+<div class="callout ok" style="margin-top:0;">
+  <strong>给 0 基础读者</strong>
+  本页（index）偏「地图与概念」，步骤不如保姆级细。请先完成
+  <a href="zero-basis-full-guide.html">0基础总教程</a>
+  与
+  <a href="rag-productivity-tutorial.html">知识库专题</a>
+  ，再回来查阅软件清单与场景地图。
+</div>
+
+<section id="intro">
+  <h2>1. 总览与价值最大化</h2>
+  <p>DGX Spark 不是「更贵的游戏显卡」，而是把数据中心级 AI 软件栈（DGX OS、CUDA、容器、NIM/Playbooks）浓缩到桌上的<strong>本地 AI 节点</strong>。官方定位：单机支撑约 <strong>200B</strong> 参数量级模型场景；双机互联约 <strong>405B</strong>；多机（至 4 节点）可进一步扩展并发与大模型服务。</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h4>设备真正擅长什么</h4>
+      <ul>
+        <li>私有化大模型推理与 RAG</li>
+        <li>小团队本地 Agent / Copilot</li>
+        <li>领域 LoRA / 量化迭代</li>
+        <li>视觉与工业方案的研发验证</li>
+        <li>同栈预演后再上云/上大机房</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>不要一上来就做</h4>
+      <ul>
+        <li>从零预训练千亿基座模型</li>
+        <li>只装聊天软件却不接知识库</li>
+        <li>忽略 ARM64，乱下 x86 镜像</li>
+        <li>把线边实时推理全压在桌上机</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>把价值用满的五条铁律</h3>
+  <ol>
+    <li><strong>白天推理、夜间微调</strong>：工作时间服务人，夜间用新语料 LoRA，设备两班倒。</li>
+    <li><strong>128GB 同时驻留</strong>：生成模型 + Embedding +（可选）Reranker/业务服务同池共存，这是 UMA 的杀手锏。</li>
+    <li><strong>先 RAG，后炫技</strong>：没有本地文档库的聊天，只发挥了设备一半价值。</li>
+    <li><strong>同栈可迁移</strong>：在 Spark 上用 vLLM/NIM/容器验证通过的流程，再迁云端 Blackwell / DGX 机房。</li>
+    <li><strong>开发在 Spark，量产可在边缘</strong>：视觉模型迭代在桌上，产线侧可落到 Jetson + DeepStream。</li>
+  </ol>
+
+  <div class="callout ok">
+    <strong>利用率自检</strong>
+    若机器经常闲着，优先补齐：局域网可访问的聊天、挂载的知识库、定时微调脚本、Dashboard 监控、模型与向量库备份。
+  </div>
+</section>
+
+<section id="productivity">
+  <h2>2. 你应该用 DGX 做什么生产力应用</h2>
+  <p>按投入产出比排序的<strong>个人/小团队生产力清单</strong>（制造企业同样适用）。</p>
+
+  <table>
+    <thead>
+      <tr><th>优先级</th><th>应用</th><th>做什么</th><th>建议软件</th><th>对应关卡</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>P0</td><td>私有知识库助手</td><td>制度/SOP/合同/项目文档问答，数据不出域</td><td>Ollama + Open WebUI / Dify / AI Workbench RAG</td><td>L2</td></tr>
+      <tr><td>P0</td><td>写作与办公流水线</td><td>周报、方案、邮件、翻译、会议纪要结构化</td><td>Open WebUI</td><td>L1→L2</td></tr>
+      <tr><td>P0</td><td>本地编程 Copilot</td><td>补全、解释、改 bug、写测试（代码不出云）</td><td>Ollama + Continue（官方 Vibe Coding）</td><td>L1+</td></tr>
+      <tr><td>P1</td><td>生产级推理服务</td><td>给多人/多工具提供 OpenAI 兼容 API</td><td>vLLM / TensorRT-LLM / NIM</td><td>L3a</td></tr>
+      <tr><td>P1</td><td>夜间领域微调</td><td>用本周语料/工单话术强化模型</td><td>LLaMA-Factory / Unsloth / NeMo</td><td>L3b</td></tr>
+      <tr><td>P1</td><td>少而精的 Agent</td><td>查库→写报告→存档等固定流程</td><td>Dify / NemoClaw / Hermes</td><td>L4a</td></tr>
+      <tr><td>P2</td><td>多模态文档助手</td><td>PDF/截图/图纸问答</td><td>VL 模型 + Open WebUI</td><td>L3a</td></tr>
+      <tr><td>P2</td><td>视觉/安防/质检原型</td><td>研发验证，非立刻产线量产</td><td>DeepStream / TAO</td><td>L4b</td></tr>
+      <tr><td>P3</td><td>机器人仿真</td><td>数字孪生与策略训练</td><td>Isaac Sim / Lab</td><td>L4c</td></tr>
+      <tr><td>P3</td><td>多机扩展</td><td>更大模型 / 更高并发</td><td>CX-7 + NCCL playbooks</td><td>L5</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>最小可行生产力栈</strong>
+    本周只做三件事：① Open WebUI 能聊；② 丢进一批自己的 PDF；③ Continue 连上本地模型写代码。这三件落地后，再考虑 vLLM / 微调 / Agent。
+  </div>
+</section>
+
+<section id="enterprise">
+  <h2>3. 企业里真实用得最多的应用</h2>
+  <p>综合官方博客、NVAIE 场景、合作伙伴落地与开发者社区实践，企业侧<strong>高频真实用法</strong>如下（不是理论能力清单）。</p>
+
+  <h3>3.1 私有 RAG / 内部问答（最高频）</h3>
+  <p>Signal65 等实践总结了「白天 RAG、夜间微调」双班模式；Racknation 等用 Ollama 跑生产 RAG；社区有 Qwen3-80B 级本地 RAG 栈。驱动因素：合规、成本、延迟可控。</p>
+
+  <h3>3.2 私有 AI Agent / 多 Agent（增长最快）</h3>
+  <p>NemoClaw、OpenClaw、Hermes、Dify on Spark。官方叙事：在桌上开发验证，同软件栈迁到 AI Factory。客服、研发 Copilot、运营自动化是主战场。</p>
+
+  <h3>3.3 领域微调与量化</h3>
+  <p>官方 playbooks 覆盖 PyTorch / NeMo / LLaMA-Factory / Unsloth / NVFP4。企业用法是「教会开源模型说自己的话」，不是从零预训练。</p>
+
+  <h3>3.4 视觉与视频智能（安防 + 工业研发）</h3>
+  <p>NVIDIA 中文案例《智能安防与工业智能》明确：视频结构化、异常行为、设备预测性维护。NVAIE 点名 smart manufacturing &amp; inspection。栈：DeepStream / TAO / Metropolis / VSS。</p>
+
+  <h3>3.5 机器人与数字孪生原型</h3>
+  <p>Isaac Sim/Lab、Reachy 等人机交互原型。相对 RAG 部署台数更少，但对制造/机器人团队是核心工作站用途。</p>
+
+  <h3>3.6 合规敏感行业本地节点</h3>
+  <p>医疗（如 NYU ICARE 影像不出云）、金融法律文档、区域数据驻留。国内 HTZL.AI 案例：单台 Spark 同时驻留主推理 + Embedding + VL 全栈私有化。</p>
+
+  <h3>3.7 2–4 机迷你 AI 工厂</h3>
+  <p>ConnectX-7 / RoCE 扩展内存与并发，跑更大模型或多 Agent，作为上大机房前的预演。</p>
+</section>
+
+<section id="hardware">
+  <h2>4. 硬件与统一内存（必懂）</h2>
+  <table>
+    <thead><tr><th>项目</th><th>规格（官方）</th></tr></thead>
+    <tbody>
+      <tr><td>SoC</td><td>NVIDIA GB10 Grace Blackwell Superchip</td></tr>
+      <tr><td>CPU</td><td>20 核 Arm（10× Cortex-X925 + 10× Cortex-A725）</td></tr>
+      <tr><td>GPU</td><td>Blackwell，第 5 代 Tensor Core / 第 4 代 RT Core</td></tr>
+      <tr><td>内存</td><td>128 GB LPDDR5x 统一系统内存；约 273 GB/s；动态 UMA（非固定划片）</td></tr>
+      <tr><td>AI 性能</td><td>最高约 1 PFLOP（FP4，含稀疏）；约 1000 TOPS 量级推理能力叙述</td></tr>
+      <tr><td>存储</td><td>1 TB 或 4 TB NVMe M.2（自加密）</td></tr>
+      <tr><td>网络</td><td>10 GbE + ConnectX-7（QSFP）+ Wi-Fi 7 + BT 5.4</td></tr>
+      <tr><td>外形 / 功耗</td><td>约 150×150×50.5 mm，约 1.2 kg；外置 240W 电源；SoC TDP 约 140W</td></tr>
+      <tr><td>模型规模（官方）</td><td>单机约至 200B；双 Spark 约至 405B</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <strong>UMA 坑：不要迷信 cudaMemGetInfo</strong>
+    统一内存下，API 报告的「可用显存」可能偏小（未计入可回收页缓存/SWAP）。官方建议结合 <code>/proc/meminfo</code> 判断。遇假 OOM 可尝试清理页缓存：
+  </div>
+<pre><code>sudo sh -c 'sync; echo 3 &gt; /proc/sys/vm/drop_caches'</code></pre>
+
+  <h3>软件基线（以发行说明为准）</h3>
+  <ul>
+    <li>DGX OS 7.x（Ubuntu 24.04 系）</li>
+    <li>CUDA Toolkit <strong>13.0+</strong></li>
+    <li>GPU Driver R580 系（Founders Edition 示例版本见 Release Notes）</li>
+    <li>NVIDIA Container Toolkit ≥ 1.17.7</li>
+    <li><strong>所有容器必须 aarch64</strong>；NGC CLI 选 ARM64 安装包</li>
+  </ul>
+</section>
+
+<section id="stack">
+  <h2>5. 官方软件栈与可直接部署开源</h2>
+
+  <h3>5.1 Porting Guide 支持矩阵摘要（2026-04-15 快照）</h3>
+  <p>完整表以官方为准：<a href="https://docs.nvidia.com/dgx/dgx-spark-porting-guide/porting/dependencies.html" target="_blank" rel="noopener">Dependencies &amp; Tools</a></p>
+  <table>
+    <thead><tr><th>类别</th><th>支持（Yes）</th><th>不支持 / 慎用</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>核心 AI</td>
+        <td>CUDA 13、cuDNN≥9.11、TensorRT≥10.14.1、TensorRT-LLM≥1.2、Triton、DL Frameworks 25.09</td>
+        <td>TensorRT for RTX</td>
+      </tr>
+      <tr>
+        <td>数据 / 优化</td>
+        <td>RAPIDS≥25.10、cuOpt≥25.12、cuVS、cuDSS、cuTensor、Warp、OptiX</td>
+        <td>HPC SDK、DOCA、cuCIM、CV-CUDA</td>
+      </tr>
+      <tr>
+        <td>视觉 / 流</td>
+        <td>DeepStream≥8.0、nvImageCodec、MONAI</td>
+        <td>部分 Nsight 图形工具</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 生产力向：优先安装的开源 / 官方路径</h3>
+  <table>
+    <thead><tr><th>软件</th><th>用途</th><th>安装入口</th><th>官方程度</th></tr></thead>
+    <tbody>
+      <tr><td>Ollama</td><td>最易用本地模型服务</td><td><code>curl -fsSL https://ollama.com/install.sh | sh</code></td><td>官方 Playbook</td></tr>
+      <tr><td>Open WebUI</td><td>浏览器聊天 + 知识库 UI</td><td>Docker <code>ghcr.io/open-webui/open-webui:ollama</code></td><td>官方 Playbook</td></tr>
+      <tr><td>vLLM</td><td>高吞吐 OpenAI 兼容 API</td><td>NGC <code>nvcr.io/nvidia/vllm:…</code></td><td>官方 Playbook</td></tr>
+      <tr><td>TensorRT-LLM</td><td>极致优化推理</td><td>官方 <code>trt-llm</code> playbook</td><td>官方</td></tr>
+      <tr><td>SGLang</td><td>高吞吐备选</td><td><code>sglang</code> playbook</td><td>官方</td></tr>
+      <tr><td>llama.cpp</td><td>GGUF / 简单服务</td><td><code>llama-cpp</code> playbook</td><td>官方</td></tr>
+      <tr><td>NIM</td><td>企业微服务推理</td><td>NGC DGX Spark Collection</td><td>NVAIE / 开发者</td></tr>
+      <tr><td>Continue + VS Code</td><td>编程助手</td><td>Vibe Coding playbook</td><td>官方</td></tr>
+      <tr><td>AI Workbench RAG</td><td>可复现 Agent RAG</td><td><code>workbench-example-agentic-rag</code></td><td>官方</td></tr>
+      <tr><td>LLaMA-Factory / Unsloth / NeMo</td><td>微调</td><td>对应 playbooks</td><td>官方</td></tr>
+      <tr><td>DeepStream 8 / TAO 6</td><td>视觉流水线</td><td>Metropolis 文档</td><td>官方支持</td></tr>
+      <tr><td>Isaac Sim / Lab</td><td>机器人仿真</td><td><code>isaac</code> playbook（源码构建）</td><td>官方</td></tr>
+      <tr><td>cuOpt</td><td>路径/排程优化</td><td>开源 + NIM</td><td>Porting Yes</td></tr>
+      <tr><td>RAPIDS / CUDA-X DS</td><td>表格/时序加速</td><td><code>cuda-x-data-science</code></td><td>官方</td></tr>
+      <tr><td>ComfyUI</td><td>图像/视频生成</td><td><code>comfy-ui</code> playbook</td><td>官方</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.3 NGC / NIM 要点</h3>
+<pre><code># 登录 NGC（用户名固定为 $oauthtoken，密码为 Personal API Key）
+docker login nvcr.io
+# Username: $oauthtoken
+# Password: &lt;NGC_API_KEY&gt;
+
+# 验证 GPU 容器
+docker run --rm --gpus=all nvcr.io/nvidia/cuda:13.0.1-devel-ubuntu24.04 nvidia-smi</code></pre>
+  <p>并非所有 NIM 都有 DGX Spark 变体，部署前请在 <a href="https://catalog.ngc.nvidia.com/orgs/nvidia/-/collections/dgx-spark/-" target="_blank" rel="noopener">NGC DGX Spark Collection</a> 确认。</p>
+</section>
+
+<section id="path">
+  <h2>6. 学习路径 L0–L5（动手教程）</h2>
+  <div class="path">
+    <span class="step">L0 开箱</span><span class="arrow">→</span>
+    <span class="step">L1 聊天</span><span class="arrow">→</span>
+    <span class="step">L2 RAG</span><span class="arrow">→</span>
+    <span class="step">L3 推理/微调</span><span class="arrow">→</span>
+    <span class="step">L4 Agent/视觉/Isaac</span><span class="arrow">→</span>
+    <span class="step">L5 多机</span>
+  </div>
+  <p class="muted">每关含目标、命令、验收标准。命令以官方 Playbooks 为准；版本号请回链核对最新页。</p>
+
+  <!-- L0 -->
+  <h3 id="l0">L0 — 开箱与平台健康（1–2 小时）</h3>
+  <div class="card">
+    <p><strong>目标</strong>：能远程/本机稳定使用 Spark，理解 UMA，完成 NGC 登录。</p>
+    <p><strong>步骤</strong></p>
+    <ol>
+      <li>完成 First Boot，系统更新，打开 DGX Dashboard。</li>
+      <li>配置网络；可选 <a href="https://build.nvidia.com/spark/tailscale" target="_blank" rel="noopener">Tailscale</a> 或 NVIDIA Sync。</li>
+      <li>验证驱动与 GPU：</li>
+    </ol>
+<pre><code>nvidia-smi
+nvcc --version
+docker --version</code></pre>
+    <ol start="4">
+      <li>Docker 权限（若 <code>docker ps</code> 报权限错误）：</li>
+    </ol>
+<pre><code>sudo usermod -aG docker $USER
+newgrp docker
+docker ps &gt; /dev/null</code></pre>
+    <ol start="5">
+      <li>注册 NGC，生成 Personal API Key（勾选 NGC Catalog），ARM64 安装 NGC CLI。</li>
+    </ol>
+    <div class="callout ok"><strong>验收</strong>：SSH/Sync 可进机器；CUDA 容器里 <code>nvidia-smi</code> 成功；知道假 OOM 时如何 drop_caches。</div>
+    <p class="muted">价值：平台可用——后面所有生产力的地基。</p>
+  </div>
+
+  <!-- L1 -->
+  <h3 id="l1">L1 — 30 分钟出活：Ollama + Open WebUI</h3>
+  <div class="card">
+    <p><strong>目标</strong>：浏览器里和本地大模型对话。官方：<a href="https://build.nvidia.com/spark/open-webui" target="_blank" rel="noopener">Open WebUI playbook</a>、<a href="https://build.nvidia.com/spark/ollama" target="_blank" rel="noopener">Ollama playbook</a>。</p>
+    <h4>桌面本机最快路径</h4>
+<pre><code>docker pull ghcr.io/open-webui/open-webui:ollama
+
+docker run -d -p 8080:8080 --gpus=all \
+  --restart unless-stopped \
+  -v open-webui:/app/backend/data \
+  -v open-webui-ollama:/root/.ollama \
+  --name open-webui ghcr.io/open-webui/open-webui:ollama</code></pre>
+    <p class="muted"><code>--restart unless-stopped</code>：主机重启后服务自动拉起，别漏。</p>
+    <p>浏览器打开 <code>http://localhost:8080</code>，创建管理员账号，拉取模型例如 <code>gpt-oss:20b</code> 或 <code>qwen3.6:latest</code>，发一句「写一首关于 GPU 的俳句」。</p>
+    <h4>仅 Ollama API（无 UI）</h4>
+<pre><code>curl -fsSL https://ollama.com/install.sh | sh
+ollama pull qwen2.5:32b
+ollama list
+curl http://localhost:11434/api/tags</code></pre>
+    <h4>编程 Copilot（同关加餐）</h4>
+    <p>官方 Vibe Coding：安装 Ollama → <code>ollama pull gpt-oss:120b</code>（或较小模型）→ VS Code + Continue 扩展，Provider 选 Ollama。</p>
+<pre><code># 如需局域网访问 Ollama
+sudo systemctl edit ollama
+# 增加：
+# [Service]
+# Environment="OLLAMA_HOST=0.0.0.0:11434"
+# Environment="OLLAMA_ORIGINS=*"
+sudo systemctl daemon-reload
+sudo systemctl restart ollama</code></pre>
+    <div class="callout ok"><strong>验收</strong>：WebUI 可对话；记录 tok/s 与内存占用；Continue 能补全一段代码。</div>
+    <p class="muted">价值：每天能用的「本地大脑」上线。</p>
+  </div>
+
+  <!-- L2 -->
+  <h3 id="l2">L2 — 价值跃迁：私有 RAG 知识库</h3>
+  <div class="card">
+    <p><strong>目标</strong>：问「我们工艺/制度里 XX 怎么做」时，回答能引用本地文档。这是企业最高频、ROI 最大的一关。</p>
+    <div class="callout warn">
+      <strong>做中文知识库前先改这个（最高优先级）</strong>
+      Open WebUI 默认嵌入模型 <code>all-MiniLM-L6-v2</code> 是英文模型，中文检索召回会明显偏差。
+      先在 <code>Admin Panel → Documents</code> 换成 <code>BAAI/bge-m3</code> 等中文/多语言模型，
+      <strong>已入库文档换模型后必须 Reindex</strong>（不同模型向量空间不兼容）。
+      详见 <a href="rag-productivity-tutorial.html#embedding">知识库专题 6.0</a>。
+    </div>
+    <h4>路径 A：Open WebUI 知识库（最快）</h4>
+    <ol>
+      <li><strong>先</strong>在管理面板换好中文嵌入模型。</li>
+      <li>在 Open WebUI 中创建 Knowledge / 文档集合。</li>
+      <li>上传 PDF、Markdown、SOP（注意脱敏；扫描件需先 OCR）。</li>
+      <li>对话时绑定该知识库；对比「无检索」与「有检索」回答质量。</li>
+    </ol>
+    <h4>路径 B：官方 AI Workbench Agentic RAG</h4>
+    <ol>
+      <li>安装 NVIDIA AI Workbench。</li>
+      <li>Clone：<code>https://github.com/NVIDIA/workbench-example-agentic-rag</code></li>
+      <li>配置 <code>NVIDIA_API_KEY</code> 与（示例项目需要的）Tavily Key；启动 Chat 应用。</li>
+      <li>按 in-app quickstart 上传样本集，再换成你的文档。</li>
+    </ol>
+    <p>官方说明：<a href="https://build.nvidia.com/spark/rag-ai-workbench" target="_blank" rel="noopener">RAG Application in AI Workbench</a></p>
+    <div class="callout warn">
+      <strong>内存规划提示</strong>
+      让 Embedding 与生成模型同时常驻，才能体现 128GB UMA。不要在 24GB 消费卡思维下反复卸载模型。
+    </div>
+    <div class="callout ok"><strong>验收</strong>：至少 20 份真实文档入库；抽 10 个问题，≥7 个能正确引用；4–8 人白天可并发试用。</div>
+    <p class="muted">价值：从玩具聊天变成「懂你们公司」的生产力工具。</p>
+  </div>
+
+  <!-- L3a -->
+  <h3 id="l3a">L3a — 生产级推理：vLLM / NIM / TRT-LLM</h3>
+  <div class="card">
+    <p><strong>目标</strong>：提供稳定的 OpenAI 兼容 API，给更多用户与工具用。</p>
+    <table>
+      <thead><tr><th>引擎</th><th>适合</th><th>代价</th></tr></thead>
+      <tbody>
+        <tr><td>Ollama</td><td>个人/小团队、易用</td><td>极限吞吐一般</td></tr>
+        <tr><td>vLLM / SGLang</td><td>多用户、高吞吐</td><td>配置略复杂，需 ARM64 镜像</td></tr>
+        <tr><td>TensorRT-LLM</td><td>极致延迟/吞吐</td><td>工程门槛较高</td></tr>
+        <tr><td>NIM</td><td>企业支持、标准化微服务</td><td>需确认 Spark 变体 / 许可</td></tr>
+      </tbody>
+    </table>
+    <h4>vLLM 容器骨架（版本请查 NGC 最新 tag）</h4>
+<pre><code># 在 https://catalog.ngc.nvidia.com/orgs/nvidia/containers/vllm 查最新 tag
+export LATEST_VLLM_VERSION=26.05-py3   # 示例，请替换为最新
+export HF_MODEL_HANDLE=nvidia/Qwen3-32B-NVFP4
+
+docker pull nvcr.io/nvidia/vllm:${LATEST_VLLM_VERSION}
+
+docker run -d --gpus all -p 8000:8000 --name vllm-server \
+  nvcr.io/nvidia/vllm:${LATEST_VLLM_VERSION} \
+  vllm serve ${HF_MODEL_HANDLE}
+
+# 健康检查
+curl -sf http://localhost:8000/health</code></pre>
+    <p>官方模型支持矩阵见：<a href="https://build.nvidia.com/spark/vllm" target="_blank" rel="noopener">vLLM for Inference</a>（含 NVFP4/FP8 的 Llama、Qwen、Nemotron、GPT-OSS 等）。</p>
+    <div class="callout ok"><strong>验收</strong>：同一提示词对比 Ollama vs vLLM 延迟/吞吐；固定一个默认生产服务端口与模型句柄。</div>
+    <p class="muted">价值：从「我能用」变成「团队能稳定用」。</p>
+  </div>
+
+  <!-- L3b -->
+  <h3 id="l3b">L3b — 夜间微调：让模型越用越懂你</h3>
+  <div class="card">
+    <p><strong>目标</strong>：用自有 SOP、工单话术、周报风格做 LoRA；白天切回推理服务。</p>
+    <ul>
+      <li>官方入口：<a href="https://build.nvidia.com/spark/llama-factory" target="_blank" rel="noopener">LLaMA Factory</a>、<a href="https://build.nvidia.com/spark/unsloth" target="_blank" rel="noopener">Unsloth</a>、<a href="https://build.nvidia.com/spark/nemo-fine-tune" target="_blank" rel="noopener">NeMo Fine-tune</a>、<a href="https://build.nvidia.com/spark/pytorch-fine-tune" target="_blank" rel="noopener">PyTorch Fine-tune</a>、<a href="https://build.nvidia.com/spark/nvfp4-quantization" target="_blank" rel="noopener">NVFP4</a></li>
+      <li>建议流程：收集脱敏对话/文档 → 转指令数据 → LoRA → 固定评测集对比 → 合并到夜间发布渠道。</li>
+    </ul>
+<pre><code># 伪流程（具体命令以所选 playbook 为准）
+# 1) 停止白天高占用服务或改用小模型保底
+# 2) 启动微调容器 / 环境
+# 3) 训练结束后导出适配器并做 20 题回归测试
+# 4) 清晨切换回生产推理服务</code></pre>
+    <div class="callout ok"><strong>验收</strong>：同一 20 题评测集，微调后有可感知改进；有可重复执行的脚本/笔记。</div>
+    <p class="muted">价值：设备夜间不闲置，模型持续贴合业务。</p>
+  </div>
+
+  <!-- L4a -->
+  <h3 id="l4a">L4a — Agent：把助手变成能干活的流程</h3>
+  <div class="card">
+    <p><strong>目标</strong>：完成一个多步任务，例如「查知识库 → 生成周报草稿 → 存到指定目录」。</p>
+    <ul>
+      <li><a href="https://build.nvidia.com/spark/nemoclaw" target="_blank" rel="noopener">NemoClaw</a> / <a href="https://build.nvidia.com/spark/hermes-agent" target="_blank" rel="noopener">Hermes Agent</a> / <a href="https://build.nvidia.com/spark/multi-agent-chatbot" target="_blank" rel="noopener">Multi-Agent Chatbot</a></li>
+      <li>或 Dify 等编排层对接本地 vLLM/Ollama</li>
+    </ul>
+    <div class="callout warn"><strong>原则</strong>：先做一个稳定 Agent，再谈多 Agent 编排。工具权限最小化，审计日志打开。</div>
+    <div class="callout ok"><strong>验收</strong>：无人值守跑通 1 个端到端任务；失败可重试；输出可追溯。</div>
+  </div>
+
+  <!-- L4b -->
+  <h3 id="l4b">L4b — 视觉 / 工业：DeepStream + TAO 最小闭环</h3>
+  <div class="card">
+    <p><strong>目标</strong>：一条视频 → 检测/分割 → 告警或结构化结果。Spark 做研发迭代；量产可迁 Jetson。</p>
+    <ol>
+      <li>阅读：<a href="https://developer.nvidia.com/blog/build-a-real-time-visual-inspection-pipeline-with-nvidia-tao-6-and-nvidia-deepstream-8/" target="_blank" rel="noopener">TAO 6 + DeepStream 8 质检管线</a></li>
+      <li>DeepStream ≥8.0 在 Porting Guide 中为 Yes；可用 Inference Builder（YAML → 应用/微服务）。</li>
+      <li>可选官方 <a href="https://build.nvidia.com/spark/vss" target="_blank" rel="noopener">VSS</a> 做视频检索与摘要。</li>
+      <li>中文场景参考：<a href="https://developer.nvidia.cn/blog/nvidia-dgx-spark-smart-security-industrial-ai-solutions/" target="_blank" rel="noopener">智能安防与工业智能</a></li>
+    </ol>
+    <div class="callout ok"><strong>验收</strong>：本地视频文件跑通 pipeline；写下「哪些步骤将迁到 Jetson」的一页纸。</div>
+  </div>
+
+  <!-- L4c -->
+  <h3 id="l4c">L4c — 机器人：Isaac Sim / Lab</h3>
+  <div class="card">
+    <p><strong>目标</strong>：按官方 playbook 从源码构建并启动最小仿真。</p>
+    <p>入口：<a href="https://build.nvidia.com/spark/isaac" target="_blank" rel="noopener">Install and Use Isaac Sim and Isaac Lab</a>。注意构建耗时长、依赖多；先读完 prerequisites。</p>
+    <div class="callout ok"><strong>验收</strong>：最小场景可启动；理解仿真训练 → 真机部署的分工。</div>
+  </div>
+
+  <!-- L5 -->
+  <h3 id="l5">L5 — 进阶：多机、cuOpt、创意管线</h3>
+  <div class="card">
+    <ul>
+      <li>双机/多机：<a href="https://build.nvidia.com/spark/connect-two-sparks" target="_blank" rel="noopener">Connect Two Sparks</a>、<a href="https://build.nvidia.com/spark/multi-sparks-through-switch" target="_blank" rel="noopener">Switch</a>、<a href="https://build.nvidia.com/spark/nccl" target="_blank" rel="noopener">NCCL</a></li>
+      <li>排程优化：cuOpt（开源 + NIM）——厂内配送、资源分配</li>
+      <li>创意：<a href="https://build.nvidia.com/spark/comfy-ui" target="_blank" rel="noopener">ComfyUI</a>、FLUX 微调</li>
+    </ul>
+    <div class="callout"><strong>何时买第二台</strong>：单机 128GB 已常驻打满、需要更大模型或更高 Agent 并发，且网络可用 CX-7 时再扩展。</div>
+  </div>
+</section>
+
+<section id="mfg">
+  <h2>7. 制造企业场景地图</h2>
+  <table>
+    <thead><tr><th>场景</th><th>痛点</th><th>Spark 上做什么</th><th>边缘/产线</th><th>关键软件</th></tr></thead>
+    <tbody>
+      <tr><td>工艺知识助手</td><td>师傅经验难传承</td><td>RAG + 夜间微调</td><td>平板/工控机浏览器访问</td><td>Open WebUI / Dify / vLLM</td></tr>
+      <tr><td>AOI / PCB 质检</td><td>缺陷样本少、迭代慢</td><td>合成数据 + TAO 训练</td><td>Jetson + DeepStream</td><td>TAO、DeepStream、Replicator</td></tr>
+      <tr><td>安防与行为分析</td><td>云端延迟与隐私</td><td>模型迭代与验证</td><td>厂区推理节点</td><td>DeepStream、VSS</td></tr>
+      <tr><td>预测性维护</td><td>停机损失</td><td>特征/模型训练与本地推理</td><td>OPC-UA/MQTT 网关</td><td>RAPIDS、时序模型</td></tr>
+      <tr><td>机器人与 AMR</td><td>真机试错贵</td><td>Isaac 仿真与策略</td><td>真机控制器</td><td>Isaac Sim/Lab、cuOpt</td></tr>
+      <tr><td>排程与物流</td><td>组合爆炸</td><td>cuOpt 求解 + LLM 转需求</td><td>WMS/MES 集成</td><td>cuOpt、NIM</td></tr>
+      <tr><td>研发 Copilot</td><td>代码/图纸不能上云</td><td>本地 Continue / Agent</td><td>—</td><td>Ollama、vLLM</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="skills">
+  <h2>8. 可复用能力包（Skills）</h2>
+  <p>把能力沉淀成团队 SOP，便于复制到下一台 Spark / 下一座工厂。</p>
+  <table>
+    <thead><tr><th>Skill</th><th>触发场景</th><th>依赖</th><th>输入 → 输出</th><th>学习关卡</th></tr></thead>
+    <tbody>
+      <tr><td>Skill-Factory-RAG</td><td>制度/SOP 问答</td><td>Open WebUI / Dify / vLLM</td><td>文档库 → 带引用回答</td><td>L2</td></tr>
+      <tr><td>Skill-DayNight-FineTune</td><td>话术/风格漂移</td><td>LLaMA-Factory 等</td><td>周语料 → LoRA 增量</td><td>L3b</td></tr>
+      <tr><td>Skill-Prod-Serving</td><td>多用户 API</td><td>vLLM / NIM</td><td>模型句柄 → OpenAI API</td><td>L3a</td></tr>
+      <tr><td>Skill-Code-Copilot</td><td>本地编程</td><td>Ollama + Continue</td><td>代码上下文 → 补全/重构</td><td>L1+</td></tr>
+      <tr><td>Skill-Agent-Ops</td><td>固定业务流程</td><td>NemoClaw / Dify</td><td>任务描述 → 产物+日志</td><td>L4a</td></tr>
+      <tr><td>Skill-AOI-Pipeline</td><td>外观/PCB 质检</td><td>TAO + DeepStream</td><td>图像/视频 → 缺陷结果</td><td>L4b</td></tr>
+      <tr><td>Skill-VSS-Safety</td><td>巡检与安防检索</td><td>VSS playbook</td><td>视频库 → 摘要/检索</td><td>L4b</td></tr>
+      <tr><td>Skill-Robot-Sim-Train</td><td>产线机器人</td><td>Isaac</td><td>场景 → 策略/轨迹</td><td>L4c</td></tr>
+      <tr><td>Skill-Fleet-Route-cuOpt</td><td>配送/排程</td><td>cuOpt</td><td>约束 → 最优路线/计划</td><td>L5</td></tr>
+      <tr><td>Skill-DualSpark-Scale</td><td>内存/并发不够</td><td>CX-7 + NCCL</td><td>多节点 → 更大服务</td><td>L5</td></tr>
+      <tr><td>Skill-Edge-Handoff</td><td>量产上线</td><td>DeepStream + Jetson</td><td>Spark 模型 → 边缘部署包</td><td>L4b</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="playbooks">
+  <h2>9. 官方 Playbooks 完整索引</h2>
+  <p>仓库：<a href="https://github.com/NVIDIA/dgx-spark-playbooks" target="_blank" rel="noopener">NVIDIA/dgx-spark-playbooks</a> · 门户：<a href="https://build.nvidia.com/spark" target="_blank" rel="noopener">build.nvidia.com/spark</a></p>
+  <table>
+    <thead><tr><th>Playbook</th><th>建议关卡</th><th>制造/生产力相关度</th></tr></thead>
+    <tbody>
+      <tr><td>Ollama / Open WebUI / LM Studio</td><td>L1</td><td>★★★★★</td></tr>
+      <tr><td>Vibe Coding / VS Code / CLI Coding Agent</td><td>L1</td><td>★★★★★</td></tr>
+      <tr><td>RAG AI Workbench / txt2kg</td><td>L2</td><td>★★★★★</td></tr>
+      <tr><td>vLLM / SGLang / TRT-LLM / NIM / Nemotron</td><td>L3a</td><td>★★★★★</td></tr>
+      <tr><td>PyTorch/NeMo/LLaMA-Factory/Unsloth/NVFP4</td><td>L3b</td><td>★★★★☆</td></tr>
+      <tr><td>NemoClaw / Hermes / OpenClaw / Multi-Agent / OpenShell</td><td>L4a</td><td>★★★★☆</td></tr>
+      <tr><td>VSS / Live VLM / Multi-modal</td><td>L4b</td><td>★★★★☆</td></tr>
+      <tr><td>Isaac / Reachy Photo Booth</td><td>L4c</td><td>★★★★☆</td></tr>
+      <tr><td>CUDA-X Data Science / Portfolio Optimization</td><td>L5</td><td>★★★☆☆</td></tr>
+      <tr><td>ComfyUI / FLUX Fine-tuning</td><td>L5</td><td>★★★☆☆</td></tr>
+      <tr><td>Connect Two/Three Sparks / Switch / NCCL</td><td>L5</td><td>★★★☆☆</td></tr>
+      <tr><td>DGX Dashboard / Tailscale / Sync / Brev</td><td>L0</td><td>★★★★★</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="safety">
+  <h2>10. 选型、内存预算与安全合规</h2>
+  <h3>10.1 128GB 粗算思路</h3>
+  <p>粗略公式：<strong>权重占用 ≈ 参数量 × 每参数字节数</strong>（FP16≈2B、FP8/INT8≈1B、FP4/4bit≈0.5B），再<strong>加 15–30% 给 KV cache 与运行时</strong>，并<strong>给系统留 10–15GB</strong>。</p>
+  <table>
+    <thead><tr><th>模型规模</th><th>精度</th><th>权重粗估</th><th>128GB 上的判断</th></tr></thead>
+    <tbody>
+      <tr><td>7–8B</td><td>FP16</td><td>约 15GB</td><td>非常宽裕，可与 Embedding/VL 多模型共存</td></tr>
+      <tr><td>30–32B</td><td>FP8 / 4bit</td><td>约 32GB / 16GB</td><td>甜点区：主力问答 + Embedding + Reranker 同驻留</td></tr>
+      <tr><td>70B</td><td>FP8 / 4bit</td><td>约 70GB / 35GB</td><td>FP8 可跑但并发余量小；4bit 更从容</td></tr>
+      <tr><td>120B（MoE）</td><td>FP4</td><td>约 60GB</td><td>官方 playbook 常见示例，可行</td></tr>
+      <tr><td>200B 级</td><td>FP4</td><td>约 100GB+</td><td>接近上限，属「能跑」不属「能扛并发」</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn">
+    <strong>别把「能装下」当成「能好用」</strong>
+    官方说的单机约 200B 是<strong>能力上限叙述</strong>，不是推荐日常配置。多人使用时，KV cache 随并发和上下文长度线性增长，
+    往往是它先把内存吃光，而不是权重。带宽约 273 GB/s 也决定了：模型越大，出字越慢，体感差别很明显。
+  </div>
+  <ul>
+    <li>优先选官方已验证的 <strong>NVFP4 / FP8</strong> 权重（见 vLLM 矩阵）。</li>
+    <li>中文为主的企业场景，生成模型优先考虑 Qwen 系；<code>gpt-oss</code> 系中文表达偏弱。</li>
+    <li>为 KV cache、并发、Embedding、系统预留余量（参考 HTZL 类多模型共存：主模型 + Embedding + 按需 VL）。</li>
+    <li>同事一多就从 Ollama 升到 vLLM/NIM，而不是无脑加大模型。</li>
+  </ul>
+  <h3>10.2 安全清单</h3>
+  <ul class="checklist">
+    <li>知识库与训练语料已脱敏（客户名、配方、密钥）</li>
+    <li>NGC/API Key 不入库、不进截图</li>
+    <li>局域网服务绑定必要网卡；公网必须经 VPN/Tailscale</li>
+    <li>Agent 工具权限最小化，操作可审计</li>
+    <li>模型、向量库、Docker volume 有备份</li>
+    <li>「学习实验环境」与「给产线同事用的环境」账号分离</li>
+  </ul>
+</section>
+
+<section id="refs">
+  <h2>11. 参考链接</h2>
+  <ul>
+    <li><a href="https://docs.nvidia.com/dgx/dgx-spark/hardware.html" target="_blank" rel="noopener">DGX Spark Hardware Overview</a></li>
+    <li><a href="https://docs.nvidia.com/dgx/dgx-spark/known-issues.html" target="_blank" rel="noopener">Known Issues（含 UMA 内存报告）</a></li>
+    <li><a href="https://docs.nvidia.com/dgx/dgx-spark-porting-guide/porting/dependencies.html" target="_blank" rel="noopener">Porting Guide – Dependencies</a></li>
+    <li><a href="https://docs.nvidia.com/dgx/dgx-spark/ngc.html" target="_blank" rel="noopener">NGC on DGX Spark</a></li>
+    <li><a href="https://build.nvidia.com/spark" target="_blank" rel="noopener">DGX Spark Playbooks 门户</a></li>
+    <li><a href="https://github.com/NVIDIA/dgx-spark-playbooks" target="_blank" rel="noopener">dgx-spark-playbooks GitHub</a></li>
+    <li><a href="https://catalog.ngc.nvidia.com/orgs/nvidia/-/collections/dgx-spark/-" target="_blank" rel="noopener">NGC DGX Spark Collection</a></li>
+    <li><a href="https://developer.nvidia.com/metropolis-for-factories" target="_blank" rel="noopener">Metropolis for Factories</a></li>
+    <li><a href="https://developer.nvidia.cn/blog/nvidia-dgx-spark-smart-security-industrial-ai-solutions/" target="_blank" rel="noopener">案例：智能安防与工业智能</a></li>
+    <li><a href="https://developer.nvidia.com/blog/scaling-autonomous-ai-agents-and-workloads-with-nvidia-dgx-spark/" target="_blank" rel="noopener">Scaling Autonomous AI Agents on Spark</a></li>
+  </ul>
+</section>
+
+<footer class="doc">
+  <p>本文为学习整理手册，命令与版本以 NVIDIA 官方文档 / Playbooks 最新页为准。资料检索日期：2026-08-05。</p>
+  <p>项目路径：<code>C:\Users\wenya\Projects\dgx-spark-manufacturing-guide\index.html</code> — 用浏览器直接打开即可。</p>
+</footer>
+</main>
+</div>
+</body>
+</html>
