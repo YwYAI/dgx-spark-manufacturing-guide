@@ -13,6 +13,15 @@
 
 用于 `remote-ssh-travel-guide.html`。
 
+## 给同事/朋友开 SSH
+
+| 文件 | 说明 |
+|---|---|
+| `share-ssh-good-bad.jpg` | 共用密码 vs 一人一账号一钥匙 |
+| `share-access-levels.jpg` | WebUI / SSH / Admin 权限分层 |
+
+用于 `share-ssh-access-guide.html`。
+
 ## 制造应用
 
 | 文件 | 对应场景 |

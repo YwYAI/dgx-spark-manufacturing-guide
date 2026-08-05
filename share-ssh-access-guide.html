@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>给同事/朋友开 SSH｜DGX Spark 保姆级授权教程</title>
+<style>
+:root{
+  --bg:#f6f3ed;--s:#fffdf8;--ink:#17191b;--mu:#5a636c;--ln:#d8d1c4;
+  --a:#1d4d73;--a2:#0b5f4f;--soft:#dce6f0;--wbg:#fff4e5;--w:#8a4b08;
+  --obg:#e7f5ec;--o:#1b5e3b;--cbg:#18202c;--cin:#e8eef7;--sb:300px;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",Georgia,serif;
+  --sans:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.7;
+  background:radial-gradient(900px 480px at 100% 0,#e8f0e8,transparent 55%),
+             radial-gradient(900px 480px at 0 0,#e0eaf3,transparent 55%),var(--bg)}
+a{color:var(--a)}.layout{display:grid;grid-template-columns:var(--sb) 1fr;min-height:100vh}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:1rem;border-right:1px solid var(--ln);background:rgba(255,253,248,.95)}
+nav .brand{font-family:var(--serif);font-weight:700;font-size:1.02rem;line-height:1.3}
+nav .meta{font-size:.74rem;color:var(--mu);margin:.3rem 0 .8rem}
+nav ol{list-style:none;padding:0;margin:0}
+nav a{display:block;padding:.28rem .4rem;border-radius:6px;text-decoration:none;color:var(--ink);font-size:.8rem}
+nav a:hover{background:var(--soft)}
+.back{display:inline-block;margin:.2rem 0;font-size:.78rem;border:1px solid var(--ln);border-radius:999px;padding:.2rem .5rem;background:var(--s);text-decoration:none}
+main{padding:1.6rem clamp(1rem,3vw,2.6rem) 3.5rem;max-width:900px}
+.hero{background:linear-gradient(145deg,#3a1a4a,#5c3d7a 45%,#1d4d73);color:#faf6ff;border-radius:16px;padding:1.4rem;margin-bottom:1.2rem}
+.hero h1{font-family:var(--serif);font-size:clamp(1.35rem,2.6vw,1.9rem);margin:0 0 .5rem;line-height:1.25}
+h2{font-family:var(--serif);font-size:1.4rem;margin:2rem 0 .6rem;padding-top:.4rem;border-top:1px solid var(--ln)}
+h3{font-size:1.08rem;margin:1.25rem 0 .4rem;color:#163a52}
+h4{font-size:.98rem;margin:1rem 0 .35rem;color:#244a5e}
+.card{background:var(--s);border:1px solid var(--ln);border-radius:12px;padding:1rem;margin:.75rem 0}
+.call{border-radius:10px;padding:.8rem 1rem;margin:.9rem 0;border-left:4px solid var(--a);background:var(--soft)}
+.call.w{border-left-color:var(--w);background:var(--wbg)}.call.o{border-left-color:var(--o);background:var(--obg)}
+.step{display:grid;grid-template-columns:2.2rem 1fr;gap:.7rem;margin:1rem 0;padding:1rem;border:1px solid var(--ln);border-radius:12px;background:var(--s)}
+.n{width:2.2rem;height:2.2rem;border-radius:50%;background:#5c3d7a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.see{background:#f0f4f8;border:1px dashed #9eb0c0;border-radius:8px;padding:.65rem .8rem;margin:.5rem 0;font-size:.92rem}
+.err{background:var(--wbg);border-radius:8px;padding:.65rem .8rem;margin:.5rem 0;font-size:.92rem}
+pre{background:var(--cbg);color:var(--cin);padding:.85rem 1rem;border-radius:10px;overflow-x:auto;font-size:.8rem;line-height:1.5}
+code{font-family:var(--mono);font-size:.86em;background:#ebe5db;padding:.05em .28em;border-radius:4px}
+pre code{background:0 0;padding:0;color:inherit}
+table{width:100%;border-collapse:collapse;font-size:.86rem;display:block;overflow-x:auto;margin:.7rem 0;background:var(--s)}
+th,td{border:1px solid var(--ln);padding:.5rem .55rem;text-align:left;vertical-align:top;white-space:normal}th{background:#efe8f4}
+.chk{list-style:none;padding:0}.chk li{position:relative;padding:.45rem .55rem .45rem 1.85rem;margin:.3rem 0;border:1px solid var(--ln);border-radius:8px;background:var(--s)}
+.chk li::before{content:"☐";position:absolute;left:.5rem;top:.4rem;color:#5c3d7a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.65rem}
+figure.shot{margin:.9rem 0;border:1px solid var(--ln);border-radius:12px;background:var(--s);padding:.7rem;overflow:hidden}
+figure.shot img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--ln)}
+figure.shot figcaption{font-size:.8rem;color:var(--mu);margin-top:.5rem;line-height:1.5}
+.tag{display:inline-block;font-size:.68rem;background:#e6d9f0;color:#4a2a63;border-radius:999px;padding:.1rem .5rem;margin-right:.4rem}
+.kbd{display:inline-block;border:1px solid #b9b0a0;border-bottom-width:2px;border-radius:5px;background:#fff;padding:.05em .45em;font-family:var(--mono);font-size:.85em}
+.who{font-size:.78rem;display:inline-block;background:#5c3d7a;color:#fff;border-radius:4px;padding:.05rem .4rem;margin-right:.35rem}
+.who.you{background:#1d4d73}.who.them{background:#0b5f4f}.who.both{background:#8a4b08}
+.alt{font-size:.82rem;color:var(--mu);margin:.35rem 0 0}
+.muted{font-size:.76rem;color:var(--mu)}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--ln);font-size:.82rem;color:var(--mu)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav{position:relative;height:auto;max-height:42vh;border-right:0;border-bottom:1px solid var(--ln)}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <a class="back" href="index.html">资料总目录</a>
+  <a class="back" href="remote-ssh-travel-guide.html">出差远程 SSH</a>
+  <a class="back" href="zero-basis-full-guide.html">0基础保姆级</a>
+  <div class="brand">给同事/朋友开 SSH</div>
+  <div class="meta">一人一账号 · 一人一钥匙 · 可收回</div>
+  <ol>
+    <li><a href="#start">0. 先读这一页</a></li>
+    <li><a href="#decide">1. 该不该开 SSH</a></li>
+    <li><a href="#rules">2. 红线与原则</a></li>
+    <li><a href="#path">3. 三条授权路径</a></li>
+    <li><a href="#quick" style="font-weight:700;color:#0b5f4f">★ 4. 十五分钟极简版</a></li>
+    <li><a href="#user">5. 在 Spark 建独立账号</a></li>
+    <li><a href="#tailscale">6. 让对方进私有网络</a></li>
+    <li><a href="#key">7. 装对方的公钥</a></li>
+    <li><a href="#perms">8. 权限怎么给才安全</a></li>
+    <li><a href="#sharedir">9. 共享目录（可选）</a></li>
+    <li><a href="#hand">10. 发给对方的说明书</a></li>
+    <li><a href="#test">11. 联调验收</a></li>
+    <li><a href="#revoke">12. 收回权限（必会）</a></li>
+    <li><a href="#audit">13. 登记表与安全清单</a></li>
+    <li><a href="#faq">14. 故障与 FAQ</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <h1>给同事 / 朋友开 SSH<br />保姆级授权教程</h1>
+  <p>场景：你已经能远程连上办公室的 DGX Spark，现在想让<strong>信任的同事或朋友</strong>也能用 SSH 登录。</p>
+  <p>核心原则：<strong>一人一个 Linux 账号 + 一人一把 SSH 公钥 + 经 Tailscale/VPN 进网</strong>。绝不共用你的密码。</p>
+  <p style="margin-top:.85rem;font-size:.9rem;background:rgba(0,0,0,.2);padding:.65rem .85rem;border-radius:10px;">
+    图例：<span class="who you">你</span>管理员操作　
+    <span class="who them">对方</span>同事/朋友操作　
+    <span class="who both">两边</span>都要做
+  </p>
+</header>
+
+<div class="call w">
+  <strong>先分清两件事</strong>
+  多数同事只需要<strong>浏览器聊知识库</strong>——那是 Open WebUI 开普通账号，见
+  <a href="zero-basis-full-guide.html#day5">0基础第5天</a>，<strong>不要开 SSH</strong>。
+  SSH 等于把一台能跑模型、能读本地文件的机器终端交给对方，权限大得多。本教程只服务「确实需要终端」的人。
+</div>
+
+<section id="start">
+  <h2>0. 先读这一页</h2>
+  <ol>
+    <li>你本人已按 <a href="remote-ssh-travel-guide.html">出差远程 SSH 教程</a> 能登录 Spark（至少办公室局域网能 <code>ssh</code>）。</li>
+    <li>对方是<strong>你信任</strong>的人；企业场景建议先问 IT / 合规是否允许。</li>
+    <li>尖括号 <code>&lt;同事名&gt;</code> 换成真实短用户名，例如 <code>lisi</code>（只用小写字母/数字，不要中文）。</li>
+    <li>赶时间：直接做第 4 节极简版；要正规、可审计：做完 5–13 节。</li>
+  </ol>
+</section>
+
+<section id="decide">
+  <h2>1. 该不该开 SSH？先选对入口</h2>
+  <figure class="shot">
+    <img src="images/scenarios/share-access-levels.jpg" alt="权限分层：WebUI 聊天、SSH 终端、管理员" width="1280" height="853" loading="lazy" />
+    <figcaption><span class="tag">AI 示意图</span>能用网页解决的，就不要给 SSH。</figcaption>
+  </figure>
+  <table>
+    <thead><tr><th>对方要做什么</th><th>该给什么</th><th>不要给什么</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>问制度 / SOP / 内部文档</td>
+        <td>Open WebUI 普通用户（user）</td>
+        <td>SSH、admin、docker</td>
+      </tr>
+      <tr>
+        <td>一起调试容器、看日志、跑脚本</td>
+        <td>独立 Linux 账号 + SSH 公钥 + Tailscale</td>
+        <td>你的登录密码、sudo 无限制、docker 组（默认）</td>
+      </tr>
+      <tr>
+        <td>只临时看一眼 GPU 状态</td>
+        <td>你屏幕共享 / 你代为执行，或临时 SSH（到期收回）</td>
+        <td>永久账号 + sudo</td>
+      </tr>
+      <tr>
+        <td>不熟的人 / 外部供应商</td>
+        <td>跳板机 + 审计（企业规范）；或只开 WebUI</td>
+        <td>直接进 Spark 的 SSH</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="rules">
+  <h2>2. 红线与原则（比步骤更重要）</h2>
+  <figure class="shot">
+    <img src="images/scenarios/share-ssh-good-bad.jpg" alt="错误：共用密码；正确：一人一账号一公钥" width="1280" height="853" loading="lazy" />
+    <figcaption><span class="tag">AI 示意图</span>左边是事故温床；右边才是可维护的做法。</figcaption>
+  </figure>
+  <div class="grid">
+    <div class="card">
+      <h4>必须做</h4>
+      <ul>
+        <li>每人独立 Linux 用户</li>
+        <li>每人自己的 SSH 公钥（私钥留在对方电脑）</li>
+        <li>走 Tailscale / 公司 VPN，不映射公网 22</li>
+        <li>写一张授权登记表（谁、何时、为何、何时收回）</li>
+        <li>离职/项目结束立刻收回（第 12 节）</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>绝对不要</h4>
+      <ul>
+        <li>把你的密码发微信/邮件</li>
+        <li>多人共用同一个账号</li>
+        <li>让对方把私钥发给你</li>
+        <li>默认给 <code>sudo</code> 或加入 <code>docker</code> 组</li>
+        <li>路由器上给对方开公网端口转发</li>
+      </ul>
+    </div>
+  </div>
+  <div class="err">
+    <strong>为什么 docker 组这么危险？</strong>
+    能跑 Docker 的用户，几乎等于能用 root 改整台机器（挂载宿主机目录即可）。
+    「只会 docker ps」也一样危险。默认<strong>不要</strong>加 docker 组；真需要时单独评估，并写进登记表。
+  </div>
+</section>
+
+<section id="path">
+  <h2>3. 三条授权路径（网络怎么进）</h2>
+  <p>网络层先让对方「够得着」Spark；SSH 层再用 Linux 账号控制「登成谁」。</p>
+  <table>
+    <thead><tr><th>路径</th><th>适合</th><th>做法摘要</th><th>注意</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>A. 邀请进你的 tailnet</strong>（推荐同事）</td>
+        <td>长期合作、同公司小团队</td>
+        <td>管理台 Users → Invite，角色选 <strong>Member</strong>（不要 Admin）</td>
+        <td>默认策略下对方可能<strong>够得着你网络里的其他设备</strong>（不只是 Spark）。只有一台机器、或对方很可信时再用；否则优先路径 B，或请 IT 配 ACL</td>
+      </tr>
+      <tr>
+        <td><strong>B. 只分享这一台 Spark</strong>（推荐外部朋友 / 多机网络）</td>
+        <td>只给一台机器、对方有自己的 Tailscale</td>
+        <td>Machines → 这台 Spark → Share，发邀请链接/邮件</td>
+        <td>对方只能碰这台；接受方通常需是对方 tailnet 的管理员角色才能接邀请</td>
+      </tr>
+      <tr>
+        <td><strong>C. 公司 VPN</strong></td>
+        <td>政策禁止 Tailscale</td>
+        <td>对方连公司 VPN 后，<code>ssh &lt;同事名&gt;@&lt;局域网IP&gt;</code></td>
+        <td>Spark 上不装额外软件；仍要建独立账号 + 公钥</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="call w">
+    <strong>路径 A 的隐藏坑</strong>
+    Tailscale 默认访问策略通常是「同一网络内成员彼此可连」。
+    你若还连着 NAS、跳板机、测试服务器，邀请进来的同事理论上也能去碰——
+    <strong>不代表他们有 Linux 登录权</strong>，但网络层已经暴露了。
+    机房设备多、或对方是外部朋友时，优先用路径 B（只分享 Spark）。
+  </div>
+  <p class="alt">官方说明：<a href="https://tailscale.com/docs/reference/inviting-vs-sharing" target="_blank" rel="noopener">Inviting vs Sharing</a> ·
+    <a href="https://tailscale.com/docs/features/sharing" target="_blank" rel="noopener">Sharing a device</a></p>
+</section>
+
+<section id="quick">
+  <h2>4. 十五分钟极简版（一名信任的人）</h2>
+  <p>假设：你已能 SSH 进 Spark；对方会用终端；网络用路径 A 或 B（设备多时优先 B）。</p>
+
+  <div class="step">
+    <div class="n">1</div>
+    <div>
+      <span class="who you">你</span> 在 Spark 上建账号（把 <code>lisi</code> 换成真实短名）：
+<pre><code>sudo adduser lisi
+## 按提示设一个临时密码，告诉对方登录后立刻改掉
+## 全名/电话可一路回车跳过
+
+## 确认账号存在
+id lisi</code></pre>
+      <div class="see"><strong>该看到：</strong><code>uid=....(lisi) gid=....(lisi) groups=....(lisi)</code>。此时<strong>还没有</strong> docker、sudo。</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="n">2</div>
+    <div>
+      <span class="who you">你</span> 让对方进网络（二选一）：
+      <ul>
+        <li><strong>路径 A：</strong><a href="https://login.tailscale.com/admin/users" target="_blank" rel="noopener">Users</a> → Invite → 邮箱 → 角色 <strong>Member</strong> → 发送</li>
+        <li><strong>路径 B（更安全）：</strong><a href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener">Machines</a> → 选 Spark → <strong>Share</strong> → 发邀请</li>
+      </ul>
+      <p><span class="who them">对方</span> 点链接，安装 Tailscale，登录后托盘显示 Connected；能在列表里看到 Spark。</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="n">3</div>
+    <div>
+      <span class="who them">对方</span> 在自己电脑生成密钥并<strong>只发公钥给你</strong>：
+<pre><code>## Windows PowerShell
+mkdir $env:USERPROFILE\.ssh -Force
+ssh-keygen -t ed25519 -f $env:USERPROFILE\.ssh\id_ed25519_spark -C "lisi-laptop"
+icacls $env:USERPROFILE\.ssh\id_ed25519_spark /inheritance:r
+icacls $env:USERPROFILE\.ssh\id_ed25519_spark /grant:r "$($env:USERNAME):(R)"
+Get-Content $env:USERPROFILE\.ssh\id_ed25519_spark.pub
+
+## macOS / Linux
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_spark -C "lisi-laptop"
+chmod 600 ~/.ssh/id_ed25519_spark
+cat ~/.ssh/id_ed25519_spark.pub</code></pre>
+      <div class="err">对方发来的必须是一行 <code>ssh-ed25519 AAAA...</code>。<strong>若发来没有 .pub 的文件或一长串私钥，立刻叫停</strong>，让对方重新生成并只发 .pub。</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="n">4</div>
+    <div>
+      <span class="who you">你</span> 把公钥装进对方账号（把整行公钥贴进引号里；必须是对方家目录，不是你的）：
+<pre><code>sudo mkdir -p /home/lisi/.ssh
+sudo bash -c 'echo "ssh-ed25519 AAAA....粘贴整行.... lisi-laptop" &gt;&gt; /home/lisi/.ssh/authorized_keys'
+sudo chown -R lisi:lisi /home/lisi/.ssh
+sudo chmod 700 /home/lisi/.ssh
+sudo chmod 600 /home/lisi/.ssh/authorized_keys
+sudo wc -l /home/lisi/.ssh/authorized_keys</code></pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="n">5</div>
+    <div>
+      <span class="who them">对方</span> 连接（把地址换成 Spark 的 Tailscale IP；用户名必须是 <code>lisi</code> 不是你的账号）：
+<pre><code>## Windows
+ssh -i $env:USERPROFILE\.ssh\id_ed25519_spark lisi@100.64.12.34
+
+## macOS / Linux
+ssh -i ~/.ssh/id_ed25519_spark lisi@100.64.12.34</code></pre>
+      <div class="see"><strong>该看到：</strong>进入 <code>lisi@主机:~$</code>，且<strong>不用</strong>你的密码。再执行 <code>whoami</code>，必须打印 <code>lisi</code>。</div>
+      <p>成功后：在登记表写下姓名、账号、日期、到期日。需要正规权限控制时继续看第 5–8 节。</p>
+    </div>
+  </div>
+</section>
+
+<section id="user">
+  <h2>5. 在 Spark 建独立账号（详细）</h2>
+  <div class="step">
+    <div class="n">1</div>
+    <div>
+      <span class="who you">你</span>
+      <p>用户名规则：小写英文开头，只用字母数字下划线，例如 <code>wangwu</code>、<code>dev_chen</code>。不要用 <code>admin</code>、<code>test</code>、<code>nvidia</code> 这类含糊名。</p>
+<pre><code>## 交互式创建（推荐，会顺带建家目录）
+sudo adduser &lt;同事名&gt;
+
+## 或非交互（脚本化，仍建议稍后 passwd）
+sudo adduser --gecos "" &lt;同事名&gt;
+sudo passwd &lt;同事名&gt;</code></pre>
+      <div class="call w">
+        <strong>临时密码怎么交</strong>
+        当面说、电话说，或企业密码保险柜。不要微信明文长期留存。
+        对方第一次登录后立刻：
+<pre><code>passwd</code></pre>
+      </div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n">2</div>
+    <div>
+      <span class="who you">你</span> 确认家目录与权限：
+<pre><code>ls -ld /home/&lt;同事名&gt;
+id &lt;同事名&gt;</code></pre>
+      <div class="see">家目录属主应是该用户；<code>id</code> 里暂时只有自己的组。</div>
+    </div>
+  </div>
+</section>
+
+<section id="tailscale">
+  <h2>6. 让对方进私有网络</h2>
+
+  <h3>6.1 路径 A：邀请进 tailnet（同事）</h3>
+  <div class="step">
+    <div class="n">1</div>
+    <div>
+      <span class="who you">你</span>
+      <ol>
+        <li>打开 <a href="https://login.tailscale.com/admin/users" target="_blank" rel="noopener">Tailscale Users</a></li>
+        <li>Invite user → 填邮箱</li>
+        <li>角色选 <strong>Member</strong>（不要 Admin / Owner）</li>
+        <li>发送邀请</li>
+      </ol>
+      <span class="who them">对方</span>：收邮件 → 登录 → 电脑安装 Tailscale → 加入你的网络 → 托盘显示 Connected。
+      <div class="see">你在 Machines 页应能看到对方设备；对方 <code>tailscale status</code> 应能看到 Spark。</div>
+    </div>
+  </div>
+
+  <h3>6.2 路径 B：只分享 Spark 这一台（朋友）</h3>
+  <div class="step">
+    <div class="n">2</div>
+    <div>
+      <span class="who you">你</span>
+      <ol>
+        <li>打开 <a href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener">Machines</a></li>
+        <li>找到 Spark → <strong>Share</strong></li>
+        <li>用邮件或复制邀请链接发给对方</li>
+      </ol>
+      <div class="call w">
+        邀请链接等效于通行证，别发到公开群。对方接受后，只会在自己的客户端看到<strong>这一台</strong>被分享的机器。
+        若对方无法接受：常见原因是其账号不是对方 tailnet 的 Owner/Admin——让对方用有权限的账号接，或改走路径 A。
+      </div>
+    </div>
+  </div>
+
+  <h3>6.3 路径 C：公司 VPN</h3>
+  <p>跳过 Tailscale。确保对方 VPN 后能 <code>ping</code> 到 Spark 局域网 IP。SSH 步骤与后文相同，HostName 用局域网 IP。</p>
+</section>
+
+<section id="key">
+  <h2>7. 装对方的公钥（详细）</h2>
+  <div class="step">
+    <div class="n">1</div>
+    <div>
+      <span class="who them">对方</span> 生成密钥（每人自己的电脑各做一次）：
+<pre><code>ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_spark -C "&lt;同事名&gt;-&lt;电脑备注&gt;"</code></pre>
+      <p>Windows 记得按出差教程修好私钥 ACL（否则会报 Permissions too open）：</p>
+<pre><code>icacls $env:USERPROFILE\.ssh\id_ed25519_spark /inheritance:r
+icacls $env:USERPROFILE\.ssh\id_ed25519_spark /grant:r "$($env:USERNAME):(R)"</code></pre>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n">2</div>
+    <div>
+      <span class="who you">你</span> 收到公钥后，在 Spark 上安装到<strong>对方的</strong>家目录（不是你的！）：
+<pre><code>sudo mkdir -p /home/&lt;同事名&gt;/.ssh
+sudo touch /home/&lt;同事名&gt;/.ssh/authorized_keys
+## 用编辑器追加一行公钥，或：
+sudo bash -c 'echo "这里粘贴整行公钥" &gt;&gt; /home/&lt;同事名&gt;/.ssh/authorized_keys'
+
+sudo chown -R &lt;同事名&gt;:&lt;同事名&gt; /home/&lt;同事名&gt;/.ssh
+sudo chmod 700 /home/&lt;同事名&gt;/.ssh
+sudo chmod 600 /home/&lt;同事名&gt;/.ssh/authorized_keys
+
+## 验收
+sudo wc -l /home/&lt;同事名&gt;/.ssh/authorized_keys
+sudo tail -c 80 /home/&lt;同事名&gt;/.ssh/authorized_keys
+sudo ls -ld /home/&lt;同事名&gt;/.ssh
+sudo ls -l /home/&lt;同事名&gt;/.ssh/authorized_keys</code></pre>
+      <div class="see">行数正确；末尾能看到对方注释；权限 <code>drwx------</code> 与 <code>-rw-------</code>。</div>
+      <div class="err">
+        <strong>最常见错误：</strong>把公钥写进了你自己的 <code>~/.ssh/authorized_keys</code>。
+        那样对方用 <code>lisi@...</code> 登录仍然 Permission denied。必须写到 <code>/home/lisi/.ssh/</code>。
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="perms">
+  <h2>8. 权限怎么给才安全</h2>
+  <table>
+    <thead><tr><th>需求</th><th>建议</th><th>命令 / 做法</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>能登录、看自己家目录、跑自己的脚本</td>
+        <td>默认即可</td>
+        <td>什么组都不要加</td>
+      </tr>
+      <tr>
+        <td>需要看 GPU</td>
+        <td>通常普通用户就能 <code>nvidia-smi</code></td>
+        <td>让对方试；不行再查驱动权限</td>
+      </tr>
+      <tr>
+        <td>需要用 Docker</td>
+        <td><strong>慎开</strong>：≈ root</td>
+        <td>仅短期：<code>sudo usermod -aG docker &lt;同事名&gt;</code>，对方<strong>重新登录</strong>后生效；到期立刻 <code>sudo gpasswd -d &lt;同事名&gt; docker</code></td>
+      </tr>
+      <tr>
+        <td>需要偶尔装包 / 重启服务</td>
+        <td>用 sudoers 限定命令，不要 NOPASSWD ALL</td>
+        <td>见下方示例；不会写就别给 sudo，改由你代操作</td>
+      </tr>
+      <tr>
+        <td>只想聊天</td>
+        <td>别给 SSH</td>
+        <td>Open WebUI user 角色</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3>可选：限定 sudo（进阶）</h3>
+<pre><code>## 只允许重启 ssh 与查看服务状态（示例，按需改）
+sudo visudo -f /etc/sudoers.d/&lt;同事名&gt;</code></pre>
+<pre><code>&lt;同事名&gt; ALL=(root) NOPASSWD: /bin/systemctl status ssh, /bin/systemctl restart ssh</code></pre>
+  <div class="err">改 sudoers 出错可能导致连你自己都 sudo 不了。不确定就<strong>不要</strong>给 sudo。</div>
+  <div class="call">
+    <strong>可选加固（有余力）</strong>
+    若只允许名单内用户 SSH，可在 Spark 上配置：
+<pre><code>## sudo nano /etc/ssh/sshd_config.d/allow-users.conf
+AllowUsers 你的用户名 lisi wangwu
+## sudo systemctl restart ssh</code></pre>
+    改之前确认你自己的用户名写对了，否则会把自己锁在外面。
+  </div>
+</section>
+
+<section id="sharedir">
+  <h2>9. 共享目录（可选）</h2>
+  <p>多人要读写同一份数据时，不要互相进对方家目录，单独建共享目录：</p>
+<pre><code>sudo groupadd sparkshare
+sudo usermod -aG sparkshare $USER
+sudo usermod -aG sparkshare &lt;同事名&gt;
+sudo mkdir -p /srv/sparkshare
+sudo chown root:sparkshare /srv/sparkshare
+sudo chmod 2775 /srv/sparkshare
+## 2775 = 同组可写，新建文件继承组</code></pre>
+  <div class="see">双方重新登录后，<code>id</code> 应出现 <code>sparkshare</code>。把大文件放到 <code>/srv/sparkshare</code>，敏感密钥仍放各自家目录。</div>
+  <div class="call w">知识库源文件、客户数据优先放公司共享存储，并做脱敏；别把整库明文丢在 Spark 人人可写的目录里。</div>
+</section>
+
+<section id="hand">
+  <h2>10. 发给对方的说明书（可直接复制）</h2>
+  <div class="card">
+<pre><code>【DGX Spark SSH 使用说明】
+
+1) 安装 Tailscale：https://tailscale.com/download
+   用邮箱 XXX 接受邀请并登录，托盘显示 Connected。
+
+2) 你的 Linux 用户名：lisi
+   主机地址（Tailscale IP）：100.64.xx.xx
+   （或主机名：xxxx.tailnet-xxxx.ts.net）
+
+3) 用你自己的私钥连接（不要用别人的钥匙）：
+   ssh -i ~/.ssh/id_ed25519_spark lisi@100.64.xx.xx
+
+4) 第一次提示确认指纹时输入 yes。
+   登录后立刻执行：passwd   （改掉临时密码）
+
+5) 可以做：在你的家目录工作、运行 nvidia-smi、阅读 /srv/sparkshare（如有）
+   不要做：尝试 sudo 装不明软件、把密钥传到网盘、把账号转给第三人
+
+6) 连不上时：先看 Tailscale 是否 Connected，再把报错原文发给我。
+
+7) 本授权有效期至：YYYY-MM-DD。到期我会关闭账号。</code></pre>
+  </div>
+</section>
+
+<section id="test">
+  <h2>11. 联调验收（双方一起做）</h2>
+  <ul class="chk">
+    <li>对方 Tailscale 能看到 Spark（或 VPN 能 ping 通）</li>
+    <li>对方用<strong>自己的用户名</strong>密钥登录成功</li>
+    <li>对方 <code>whoami</code> 显示的是自己的名字，不是你的</li>
+    <li>对方 <code>nvidia-smi</code> 可用（若业务需要）</li>
+    <li>对方<strong>不能</strong> <code>sudo -l</code> 出意外的 ALL 权限（除非你明确给了）</li>
+    <li>对方不在 docker 组：<code>id</code> 输出里没有 <code>docker</code></li>
+    <li>你这边登记表已写：姓名、邮箱、账号、授权日、到期日、权限范围</li>
+    <li>已约定：离职/结束项目谁负责通知你收回</li>
+  </ul>
+</section>
+
+<section id="revoke">
+  <h2>12. 收回权限（必会，比开通更重要）</h2>
+  <p>项目结束、同事离职、电脑丢失、合作终止——按清单做完才算收回。</p>
+  <div class="step">
+    <div class="n">1</div>
+    <div>
+      <span class="who you">你</span> <strong>立刻切断网络入口</strong>（两者做相关的即可）：
+      <ul>
+        <li>Tailscale Users：移除该用户；或 Machines 上对该人 <strong>Remove share</strong></li>
+        <li>对方设备若仍在你的 Machines 列表：Remove / 禁用</li>
+      </ul>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n">2</div>
+    <div>
+      <span class="who you">你</span> <strong>废掉 SSH 钥匙与账号</strong>：
+<pre><code>## 只收回钥匙、暂时保留家目录（可审计）
+sudo truncate -s 0 /home/&lt;同事名&gt;/.ssh/authorized_keys
+## 或编辑删掉对应那一行公钥
+
+## 锁住账号登录
+sudo usermod -L &lt;同事名&gt;
+sudo passwd -l &lt;同事名&gt;
+
+## 如曾加入 docker / sparkshare
+sudo gpasswd -d &lt;同事名&gt; docker 2&gt;/dev/null || true
+sudo gpasswd -d &lt;同事名&gt; sparkshare 2&gt;/dev/null || true
+
+## 确认无人再用该账号挂着会话
+who
+sudo pkill -u &lt;同事名&gt;   ## 谨慎：会踢掉其进程</code></pre>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n">3</div>
+    <div>
+      <span class="who you">你</span> <strong>彻底删除</strong>（确认家目录无要保留的数据后）：
+<pre><code>sudo deluser --remove-home &lt;同事名&gt;</code></pre>
+      <div class="call w">删除前先备份对方放在家目录、且你们还需要的文件到共享存储。</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n">4</div>
+    <div>
+      在登记表标注「已收回」日期与操作人。若曾给过 WebUI 账号，也到 Open WebUI → Users 删除或停用。
+    </div>
+  </div>
+</section>
+
+<section id="audit">
+  <h2>13. 登记表与安全清单</h2>
+  <h3>13.1 授权登记表（复制到表格或笔记）</h3>
+  <table>
+    <thead><tr><th>字段</th><th>示例</th></tr></thead>
+    <tbody>
+      <tr><td>姓名 / 邮箱</td><td>李四 / lisi@corp.com</td></tr>
+      <tr><td>Linux 用户名</td><td>lisi</td></tr>
+      <tr><td>网络入口</td><td>Tailscale Member / Share / 公司 VPN</td></tr>
+      <tr><td>权限范围</td><td>SSH only；无 sudo；无 docker</td></tr>
+      <tr><td>公钥指纹或注释</td><td>lisi-laptop</td></tr>
+      <tr><td>开通日 / 到期日</td><td>2026-08-05 / 2026-09-30</td></tr>
+      <tr><td>业务原因</td><td>联合调试推理脚本</td></tr>
+      <tr><td>收回记录</td><td>（空 / 已于 … 执行第 12 节）</td></tr>
+    </tbody>
+  </table>
+  <h3>13.2 安全清单</h3>
+  <ul class="chk">
+    <li>未把我的密码或私钥发给任何人</li>
+    <li>每人独立账号，公钥在对方家目录</li>
+    <li>Tailscale 角色是 Member，不是 Admin</li>
+    <li>未对公网做 22 端口映射</li>
+    <li>默认未加 docker 组；若加了有到期日</li>
+    <li>敏感数据不在世界可写目录</li>
+    <li>知道如何 15 分钟内完成收回</li>
+  </ul>
+</section>
+
+<section id="faq">
+  <h2>14. 故障与 FAQ</h2>
+  <table>
+    <thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>对方 Permission denied</td>
+        <td>公钥装错用户 / 权限不对 / 用户名错</td>
+        <td>检查 <code>/home/&lt;同事名&gt;/.ssh/</code>；确认 <code>ssh 同事名@地址</code> 不是用你的用户名</td>
+      </tr>
+      <tr>
+        <td>对方超时连不上</td>
+        <td>没进同一网络 / Share 未生效</td>
+        <td>双方 <code>tailscale status</code>；重新发 Share/Invite</td>
+      </tr>
+      <tr>
+        <td>对方能登录但 docker 报 permission denied</td>
+        <td>未进 docker 组（这是默认且正确的）</td>
+        <td>评估后再加组；或你代跑容器</td>
+      </tr>
+      <tr>
+        <td>对方问「能不能把账号再转给别人」</td>
+        <td>—</td>
+        <td><strong>不可以</strong>。第三人走完整开通流程，单独建号</td>
+      </tr>
+      <tr>
+        <td>只想给聊天，却被要求开 SSH</td>
+        <td>需求错配</td>
+        <td>改开 Open WebUI user；拒绝 SSH</td>
+      </tr>
+      <tr>
+        <td>免费 Tailscale 用户数不够</td>
+        <td>套餐限制</td>
+        <td>改用 Share 单机、公司 VPN，或升级/自建合规方案</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>相关教程：</p>
+  <ul>
+    <li><a href="remote-ssh-travel-guide.html">你自己出差远程 SSH</a>（网络与密钥基础）</li>
+    <li><a href="zero-basis-full-guide.html#day5">给同事开 Open WebUI（聊天）</a></li>
+    <li><a href="enterprise.html">企业级进阶</a>（网关、审计、SLO）</li>
+  </ul>
+</section>
+
+<footer>
+  给第三方开通 SSH 意味着授予近乎「坐在机器前」的能力。优先最小权限，并保证随时能收回。
+  示意图为 AI 生成。请以公司安全政策为准。
+</footer>
+</main>
+</div>
+</body>
+</html>

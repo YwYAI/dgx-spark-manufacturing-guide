@@ -624,6 +624,9 @@ docker ps</code></pre>
 
   <div class="step"><div class="n">2</div><div>
     <h3>确认同事真的能连上</h3>
+    <div class="call">若同事只需要问知识库，到这里就够了。<strong>不要</strong>把你的 SSH 密码发给他们。
+      确实需要终端调试时，另见 <a href="share-ssh-access-guide.html">给同事/朋友开 SSH 保姆级</a>。
+    </div>
     <ol>
       <li>让一位同事在<strong>自己电脑</strong>的浏览器输入 <code>http://Spark的IP:8080</code>（IP 问 IT）</li>
       <li>能看到登录页 = 网络通了</li>
@@ -736,6 +739,7 @@ docker volume rm open-webui open-webui-ollama</code></pre>
     <tbody>
       <tr><td><code>zero-basis-full-guide.html</code></td><td>所有 0 基础的人（从这里开始）</td><td>七天学会用</td></tr>
       <tr><td><code>remote-ssh-travel-guide.html</code></td><td>经常出差、机器在办公室</td><td>Tailscale + SSH 密钥保姆级</td></tr>
+      <tr><td><code>share-ssh-access-guide.html</code></td><td>要给同事/朋友开终端</td><td>一人一账号一钥匙，可收回</td></tr>
       <tr><td><code>rag-productivity-tutorial.html</code></td><td>要做知识库试点</td><td>最高频应用专题</td></tr>
       <tr><td><code>index.html</code></td><td>想建立完整认知</td><td>总览与软件地图</td></tr>
       <tr><td><code>enterprise.html</code></td><td>要正式上线治理</td><td>ACL/网关/SLO</td></tr>
