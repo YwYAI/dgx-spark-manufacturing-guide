@@ -152,6 +152,46 @@
     margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
     font-size: .82rem; color: var(--muted);
   }
+  .scene-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: .9rem;
+    margin: 1rem 0 1.4rem;
+  }
+  .scene-card {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .scene-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: #e8eeed;
+  }
+  .scene-card figcaption {
+    padding: .65rem .8rem .8rem;
+    font-size: .84rem;
+    line-height: 1.45;
+  }
+  .scene-card figcaption strong {
+    display: block;
+    font-size: .92rem;
+    margin-bottom: .2rem;
+    color: #0f2f36;
+  }
+  .scene-tag {
+    display: inline-block;
+    margin-top: .45rem;
+    font-size: .7rem;
+    color: var(--muted);
+    background: #f0ebe3;
+    border-radius: 4px;
+    padding: .12rem .4rem;
+  }
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
     nav.toc {
@@ -175,6 +215,7 @@
   <div class="meta">128GB 统一内存 · 资料日期 2026-08</div>
   <ol>
     <li><a href="zero-basis-full-guide.html"><strong>★ 0基础保姆级（从这开始）</strong></a></li>
+    <li><a href="remote-ssh-travel-guide.html"><strong>★ 出差远程 SSH（Tailscale）</strong></a></li>
     <li><a href="rag-productivity-tutorial.html"><strong>★ 知识库问答专题</strong></a></li>
     <li><a href="enterprise.html"><strong>★ 企业级进阶</strong></a></li>
     <li><a href="reliability-audit.html"><strong>★ 可靠性核查报告</strong></a></li>
@@ -182,6 +223,7 @@
     <li><a href="#productivity">2. 该做什么生产力应用</a></li>
     <li><a href="#enterprise">3. 企业真实高频应用</a></li>
     <li><a href="#hardware">4. 硬件与统一内存</a></li>
+    <li><a href="#campus">4.5 配套机房与终端</a></li>
     <li><a href="#stack">5. 官方软件栈与开源清单</a></li>
     <li><a href="#path">6. 学习路径 L0–L5</a>
       <ol class="lvl2">
@@ -213,6 +255,8 @@
       <a href="zero-basis-full-guide.html" style="color:#fff;text-decoration:underline;font-size:1.05rem;">zero-basis-full-guide.html｜0基础保姆级七天上手</a>
       （建议同时打印 <a href="checklist-print.html" style="color:#fff;text-decoration:underline;">纸质检查表</a>）<br />
     然后：
+    <a href="remote-ssh-travel-guide.html" style="color:#fff;text-decoration:underline;">出差远程 SSH</a>
+    ·
     <a href="rag-productivity-tutorial.html" style="color:#fff;text-decoration:underline;">知识库问答专题</a>
     →
     <a href="enterprise.html" style="color:#fff;text-decoration:underline;">企业级进阶</a>
@@ -362,6 +406,111 @@
   </ul>
 </section>
 
+<section id="campus">
+  <h2>4.5 配套机房与终端（与 Spark 怎么分工）</h2>
+  <p>许多制造企业不会「只买一台 Spark」。常见是：机房里有 <strong>x86 + 多卡 GPU 一体机</strong>、办公/3D 私有云、共享存储与万兆交换，桌面侧是大量瘦终端；Spark 则放在研发/试点工位，做同栈预演与敏感实验。</p>
+  <div class="callout warn">
+    <strong>说明</strong>
+    下表按企业采购清单整理角色，规格为摘要（如 4×RTX 4090、约 20 并发的 32B 一体机）；配图为 AI 示意，不是贵司机房实拍。价格与合同条款不收录。
+  </div>
+
+  <div class="scene-gallery" aria-label="配套机房与终端示意">
+    <figure class="scene-card">
+      <img src="images/scenarios/scene-campus-topology.jpg" alt="园区拓扑示意：办公瘦终端、机房机架与桌面 AI 节点协同" loading="lazy" width="1280" height="853" />
+      <figcaption>
+        <strong>整体拓扑直觉</strong>
+        瘦终端 ↔ 万兆/40G 交换 ↔ 私有云与 AI 机架；Spark 可挂同一园区网做试点。
+        <span class="scene-tag">示意拓扑</span>
+      </figcaption>
+    </figure>
+    <figure class="scene-card">
+      <img src="images/scenarios/scene-datacenter-rack.jpg" alt="机房机架：GPU 服务器、存储与光纤交换机" loading="lazy" width="1280" height="853" />
+      <figcaption>
+        <strong>机房算力 + 存储 + 交换</strong>
+        4U AI 服务器、共享存储、核心交换机与光模块集中在此。
+        <span class="scene-tag">机房</span>
+      </figcaption>
+    </figure>
+    <figure class="scene-card">
+      <img src="images/scenarios/scene-vdi-office.jpg" alt="办公区瘦终端访问私有云桌面" loading="lazy" width="1280" height="853" />
+      <figcaption>
+        <strong>办公私有云桌面</strong>
+        普通客户端走 VDI，统一算力与权限，适合知识库浏览器访问。
+        <span class="scene-tag">VDI · 瘦终端</span>
+      </figcaption>
+    </figure>
+    <figure class="scene-card">
+      <img src="images/scenarios/scene-3d-modeling.jpg" alt="3D 建模工作站屏幕显示工业零件模型" loading="lazy" width="1280" height="853" />
+      <figcaption>
+        <strong>3D 建模私有云</strong>
+        高配客户端 / GPU 云桌面跑 CAD；与 AI 推理节点分开资源池。
+        <span class="scene-tag">CAD · 云桌面</span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <table>
+    <thead><tr><th>角色</th><th>清单摘要</th><th>典型用途</th><th>与 Spark 的关系</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>AI 计算服务器（32B 一体机）</td>
+        <td>4U、双路 CPU、256GB 内存、约 7.68TB U.2、4×RTX 4090（各 24GB）、40G 光口；约 20 并发、开箱即用</td>
+        <td>机房侧主力推理 / 多用户 API（x86 + CUDA 生态）</td>
+        <td>Spark 做桌面试点与同栈验证；成熟服务可迁到这台或双跑</td>
+      </tr>
+      <tr>
+        <td>办公私有云一体机 ×2</td>
+        <td>2U、双路高核、512GB、双 24G GPU、万兆网卡</td>
+        <td>办公云桌面、浏览器访问 RAG/WebUI</td>
+        <td>终端不装大模型；只访问机房或 Spark 上的服务</td>
+      </tr>
+      <tr>
+        <td>3D 建模私有云 ×2</td>
+        <td>4U、高频多核、192GB DDR5、单 24G GPU</td>
+        <td>CAD / 可视化工作负载</td>
+        <td>与 LLM 推理分池，避免抢 GPU；Isaac/渲染实验可另议</td>
+      </tr>
+      <tr>
+        <td>共享存储 ×1</td>
+        <td>4U 24 盘位；约 8×3.84TB SSD + 6×12TB HDD；双 40G</td>
+        <td>知识库源文件、模型仓、共享工程盘</td>
+        <td>RAG 文档与备份优先落这里；Spark 本地盘只做热数据</td>
+      </tr>
+      <tr>
+        <td>核心/接入交换 + 光模块</td>
+        <td>如 S6730（24×10G + 6×40G）、S5735S 接入、10G/40G 多模模块</td>
+        <td>园区骨干与机房互联</td>
+        <td>Spark 建议走有线万兆进同一网段，避免 Wi‑Fi 当生产路径</td>
+      </tr>
+      <tr>
+        <td>边界网关</td>
+        <td>如 MikroTik RB5009UG（含万兆 SFP+）</td>
+        <td>出口策略、VPN、访问控制</td>
+        <td>对外暴露 AI API 时经网关鉴权/限流（见企业进阶 E2）</td>
+      </tr>
+      <tr>
+        <td>办公 / 高配客户端</td>
+        <td>约 30 台办公瘦终端 + 约 6 台高配客户端</td>
+        <td>日常办公与稍重桌面</td>
+        <td>用户入口；不在客户端本地跑大模型</td>
+      </tr>
+      <tr>
+        <td>文件备份（群晖等）</td>
+        <td>如 DS1821+，多盘企业盘冗余、约百 TB 级可用</td>
+        <td>文件级备份与灾备</td>
+        <td>与共享存储分工：主存 vs 备份；模型/向量库另有备份策略</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout ok">
+    <strong>一句话分工</strong>
+    <strong>瘦终端</strong>只负责人机界面；<strong>私有云</strong>管桌面与办公；<strong>4×4090 一体机</strong>扛机房多用户推理；
+    <strong>共享存储 + 备份</strong>管数据寿命；<strong>Spark</strong>管「桌上同栈试点 / 敏感实验 / 夜间微调预演」。三者通过万兆园区网协同，而不是互相替代。
+  </div>
+  <p class="muted">部署与鉴权细节见 <a href="enterprise.html">企业级进阶教程</a>；制造场景画面见 <a href="#mfg">§7 场景地图</a>。</p>
+</section>
+
 <section id="stack">
   <h2>5. 官方软件栈与可直接部署开源</h2>
 
@@ -440,7 +589,7 @@ docker run --rm --gpus=all nvcr.io/nvidia/cuda:13.0.1-devel-ubuntu24.04 nvidia-s
     <p><strong>步骤</strong></p>
     <ol>
       <li>完成 First Boot，系统更新，打开 DGX Dashboard。</li>
-      <li>配置网络；可选 <a href="https://build.nvidia.com/spark/tailscale" target="_blank" rel="noopener">Tailscale</a> 或 NVIDIA Sync。</li>
+      <li>配置网络；出差远程强烈建议跟 <a href="remote-ssh-travel-guide.html">出差 SSH 保姆级</a>（Tailscale + 密钥），也可看官方 <a href="https://build.nvidia.com/spark/tailscale" target="_blank" rel="noopener">Tailscale</a> / NVIDIA Sync。</li>
       <li>验证驱动与 GPU：</li>
     </ol>
 <pre><code>nvidia-smi
@@ -621,6 +770,61 @@ curl -sf http://localhost:8000/health</code></pre>
 
 <section id="mfg">
   <h2>7. 制造企业场景地图</h2>
+  <p>先用下方六张<strong>照片级示意渲染</strong>建立直觉，再对照表格看「Spark 上做什么 / 产线边缘做什么」。</p>
+  <div class="callout warn">
+    <strong>说明</strong>
+    这些是 AI 生成的场景示意，用于帮助理解应用形态；<strong>不是</strong>真实客户工厂照片，也不能当作某家厂商的产品效果图。
+  </div>
+  <div class="scene-gallery" aria-label="制造场景示意渲染">
+    <figure class="scene-card">
+      <img src="images/scenarios/scene-rag-knowledge.jpg" alt="工艺知识助手：工程师在工位用平板查阅本地知识库" loading="lazy" width="1280" height="853" />
+      <figcaption>
+        <strong>工艺知识助手（RAG）</strong>
+        制度/SOP/工艺卡本地问答，带出处引用；平板或工控机浏览器访问。
+        <span class="scene-tag">Open WebUI · vLLM · Embedding</span>
+      </figcaption>
+    </figure>
+    <figure class="scene-card">
+      <img src="images/scenarios/scene-aoi-inspection.jpg" alt="AOI 质检：PCB 产线旁屏幕显示缺陷检测结果" loading="lazy" width="1280" height="853" />
+      <figcaption>
+        <strong>AOI / PCB 外观质检</strong>
+        Spark 上做合成数据与模型迭代，产线侧 Jetson + DeepStream 推理。
+        <span class="scene-tag">TAO · DeepStream · Replicator</span>
+      </figcaption>
+    </figure>
+    <figure class="scene-card">
+      <img src="images/scenarios/scene-predictive-maintenance.jpg" alt="预测性维护：机台旁大屏显示振动趋势与告警" loading="lazy" width="1280" height="853" />
+      <figcaption>
+        <strong>预测性维护</strong>
+        振动/电流等时序特征本地训练与推理，降低非计划停机。
+        <span class="scene-tag">RAPIDS · 时序模型 · OPC-UA</span>
+      </figcaption>
+    </figure>
+    <figure class="scene-card">
+      <img src="images/scenarios/scene-robot-isaac.jpg" alt="机器人仿真：工位机械臂与数字孪生画面" loading="lazy" width="1280" height="853" />
+      <figcaption>
+        <strong>机器人 / AMR 仿真</strong>
+        Isaac 里试错轨迹与策略，再下发真机，降低产线试错成本。
+        <span class="scene-tag">Isaac Sim · Isaac Lab</span>
+      </figcaption>
+    </figure>
+    <figure class="scene-card">
+      <img src="images/scenarios/scene-logistics-cuopt.jpg" alt="仓储物流：多台 AMR 按优化路径穿行货架通道" loading="lazy" width="1280" height="853" />
+      <figcaption>
+        <strong>排程与物流优化</strong>
+        cuOpt 解路径/排程，LLM 把自然语言约束转成可求解输入。
+        <span class="scene-tag">cuOpt · WMS/MES</span>
+      </figcaption>
+    </figure>
+    <figure class="scene-card">
+      <img src="images/scenarios/scene-security-vss.jpg" alt="安防中控：多路监控与行为分析叠加界面" loading="lazy" width="1280" height="853" />
+      <figcaption>
+        <strong>安防与行为分析</strong>
+        视频结构化、异常行为检索；敏感视频留在厂区，模型在 Spark 迭代。
+        <span class="scene-tag">DeepStream · VSS · Metropolis</span>
+      </figcaption>
+    </figure>
+  </div>
   <table>
     <thead><tr><th>场景</th><th>痛点</th><th>Spark 上做什么</th><th>边缘/产线</th><th>关键软件</th></tr></thead>
     <tbody>

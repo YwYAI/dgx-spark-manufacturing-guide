@@ -34,6 +34,7 @@ powershell -ExecutionPolicy Bypass -File scripts/deploy-aliyun-oss.ps1
 | 你是谁 | 打开这个 |
 |--------|----------|
 | **完全 0 基础 / 非专业** | [`zero-basis-full-guide.html`](zero-basis-full-guide.html) **← 从这里开始**，并打印一份 [`checklist-print.html`](checklist-print.html) |
+| **经常出差、Spark 在办公室** | [`remote-ssh-travel-guide.html`](remote-ssh-travel-guide.html)（Tailscale + SSH，勿裸露公网 22 端口） |
 | 要做企业最常用的知识库问答 | [`rag-productivity-tutorial.html`](rag-productivity-tutorial.html) |
 | 想查总览、软件清单 | [`index.html`](index.html) |
 | 要正式上线（权限/监控） | [`enterprise.html`](enterprise.html)（先完成上面两份） |
@@ -59,15 +60,17 @@ powershell -ExecutionPolicy Bypass -File scripts/deploy-aliyun-oss.ps1
 ## 0 基础学习顺序（请照做）
 
 1. **七天上手**：`zero-basis-full-guide.html`（复制命令、装聊天网页、问自己的文件）
-2. **知识库试点**：`rag-productivity-tutorial.html`（14 天计划、考题、给同事用）
-3. **建立全貌**：`index.html`（可选查阅）
-4. **企业上线**：`enterprise.html`（试点成功后再学）
+2. **出差远程**（机器在办公室）：`remote-ssh-travel-guide.html`
+3. **知识库试点**：`rag-productivity-tutorial.html`（14 天计划、考题、给同事用）
+4. **建立全貌**：`index.html`（可选查阅）
+5. **企业上线**：`enterprise.html`（试点成功后再学）
 
 ## 文件一览
 
 | 文件 | 说明 |
 |------|------|
 | `zero-basis-full-guide.html` | 保姆级总教程：生词表、逐步点击、界面图、验收、急救、彻底重来 |
+| `remote-ssh-travel-guide.html` | **出差远程**：Tailscale + SSH 密钥、网页隧道、tmux、安全与急救 |
 | `checklist-print.html` | **A4 两页纸质检查表**，浏览器打开点「打印」即可，贴在机器旁逐天打勾 |
 | `rag-productivity-tutorial.html` | 最高频生产力（内部知识库）保姆级专题 |
 | `index.html` | 总览、硬件、软件、场景地图、128GB 内存粗算表 |

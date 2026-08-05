@@ -128,6 +128,7 @@
     <li><a href="#honest">0. 实话：差距在哪</a></li>
     <li><a href="#maturity">1. 企业成熟度模型</a></li>
     <li><a href="#arch">2. 参考架构</a></li>
+    <li><a href="#campus">2.5 配套机房分工</a></li>
     <li><a href="#e1">E1. 生产级 RAG</a></li>
     <li><a href="#e2">E2. API 网关与鉴权</a></li>
     <li><a href="#e3">E3. 可观测性与 SLO</a></li>
@@ -234,6 +235,23 @@
     <strong>架构原则</strong>
     ① 权限在检索层强制执行，绝不靠模型「自觉」；② 组件可替换（MinIO↔企业对象存储）；③ 每个请求有 trace_id；④ 变更必须能回滚。
   </div>
+</section>
+
+<section id="campus">
+  <h2>2.5 配套机房与终端怎么接进来</h2>
+  <p>若企业已有（或正在建）x86 GPU 一体机、办公/3D 私有云、共享存储、万兆交换与瘦终端，不要和 Spark「抢同一件事」——按角色接进上面的参考架构即可。</p>
+  <table>
+    <thead><tr><th>已有设备</th><th>接到哪一层</th><th>注意</th></tr></thead>
+    <tbody>
+      <tr><td>4×RTX 4090 类 AI 一体机（机房、约 20 并发）</td><td>本地 LLM / vLLM 生产节点</td><td>x86 CUDA 栈；与 Spark（aarch64）镜像不可混用，流程可同构迁移</td></tr>
+      <tr><td>办公私有云 + 瘦终端</td><td>用户 / 业务入口</td><td>浏览器访问网关后的 WebUI/API，客户端不跑大模型</td></tr>
+      <tr><td>3D 建模私有云</td><td>独立资源池</td><td>与 LLM 推理分 GPU，避免 CAD 与推理互相挤爆</td></tr>
+      <tr><td>共享存储 + 群晖备份</td><td>对象/文件存储与灾备</td><td>知识库源文件、模型仓走共享存储；备份与主存分离</td></tr>
+      <tr><td>核心/接入交换 + 边界网关</td><td>HTTPS / VPN / 限流</td><td>对外 API 必须经网关鉴权（见 E2）</td></tr>
+      <tr><td>DGX Spark</td><td>试点、夜间微调、敏感实验</td><td>同软件叙事预演后，服务再迁机房多卡节点</td></tr>
+    </tbody>
+  </table>
+  <p>配图与采购角色对照见总手册 <a href="index.html#campus">§4.5 配套机房与终端</a>。</p>
 </section>
 
 <section id="e1">

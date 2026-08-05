@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>出差远程操作 DGX Spark｜保姆级 SSH + Tailscale 教程</title>
+<style>
+:root{
+  --bg:#f6f3ed;--s:#fffdf8;--ink:#17191b;--mu:#5a636c;--ln:#d8d1c4;
+  --a:#1d4d73;--a2:#0b5f4f;--soft:#dce6f0;--wbg:#fff4e5;--w:#8a4b08;
+  --obg:#e7f5ec;--o:#1b5e3b;--cbg:#18202c;--cin:#e8eef7;--sb:300px;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",Georgia,serif;
+  --sans:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.7;
+  background:radial-gradient(900px 480px at 0 0,#e0eaf3,transparent 55%),var(--bg)}
+a{color:var(--a)}.layout{display:grid;grid-template-columns:var(--sb) 1fr;min-height:100vh}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:1rem;border-right:1px solid var(--ln);background:rgba(255,253,248,.95)}
+nav .brand{font-family:var(--serif);font-weight:700;font-size:1.02rem;line-height:1.3}
+nav .meta{font-size:.74rem;color:var(--mu);margin:.3rem 0 .8rem}
+nav ol{list-style:none;padding:0;margin:0}
+nav a{display:block;padding:.28rem .4rem;border-radius:6px;text-decoration:none;color:var(--ink);font-size:.8rem}
+nav a:hover{background:var(--soft)}
+.back{display:inline-block;margin:.2rem 0;font-size:.78rem;border:1px solid var(--ln);border-radius:999px;padding:.2rem .5rem;background:var(--s);text-decoration:none}
+main{padding:1.6rem clamp(1rem,3vw,2.6rem) 3.5rem;max-width:900px}
+.hero{background:linear-gradient(145deg,#0c2f4a,#1d4d73 48%,#0b5f4f);color:#f4f9fc;border-radius:16px;padding:1.4rem;margin-bottom:1.2rem}
+.hero h1{font-family:var(--serif);font-size:clamp(1.35rem,2.6vw,1.9rem);margin:0 0 .5rem;line-height:1.25}
+h2{font-family:var(--serif);font-size:1.4rem;margin:2rem 0 .6rem;padding-top:.4rem;border-top:1px solid var(--ln)}
+h3{font-size:1.08rem;margin:1.25rem 0 .4rem;color:#163a52}
+h4{font-size:.98rem;margin:1rem 0 .35rem;color:#244a5e}
+.card{background:var(--s);border:1px solid var(--ln);border-radius:12px;padding:1rem;margin:.75rem 0}
+.call{border-radius:10px;padding:.8rem 1rem;margin:.9rem 0;border-left:4px solid var(--a);background:var(--soft)}
+.call.w{border-left-color:var(--w);background:var(--wbg)}.call.o{border-left-color:var(--o);background:var(--obg)}
+.step{display:grid;grid-template-columns:2.2rem 1fr;gap:.7rem;margin:1rem 0;padding:1rem;border:1px solid var(--ln);border-radius:12px;background:var(--s)}
+.n{width:2.2rem;height:2.2rem;border-radius:50%;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.see{background:#f0f4f8;border:1px dashed #9eb0c0;border-radius:8px;padding:.65rem .8rem;margin:.5rem 0;font-size:.92rem}
+.err{background:var(--wbg);border-radius:8px;padding:.65rem .8rem;margin:.5rem 0;font-size:.92rem}
+pre{background:var(--cbg);color:var(--cin);padding:.85rem 1rem;border-radius:10px;overflow-x:auto;font-size:.8rem;line-height:1.5}
+code{font-family:var(--mono);font-size:.86em;background:#ebe5db;padding:.05em .28em;border-radius:4px}
+pre code{background:0 0;padding:0;color:inherit}
+table{width:100%;border-collapse:collapse;font-size:.86rem;display:block;overflow-x:auto;margin:.7rem 0;background:var(--s)}
+th,td{border:1px solid var(--ln);padding:.5rem .55rem;text-align:left;vertical-align:top;white-space:normal}th{background:#e8eef4}
+.chk{list-style:none;padding:0}.chk li{position:relative;padding:.45rem .55rem .45rem 1.85rem;margin:.3rem 0;border:1px solid var(--ln);border-radius:8px;background:var(--s)}
+.chk li::before{content:"☐";position:absolute;left:.5rem;top:.4rem;color:var(--a)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.65rem}
+figure.shot{margin:.9rem 0;border:1px solid var(--ln);border-radius:12px;background:var(--s);padding:.7rem;overflow:hidden}
+figure.shot img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--ln)}
+figure.shot figcaption{font-size:.8rem;color:var(--mu);margin-top:.5rem;line-height:1.5}
+.tag{display:inline-block;font-size:.68rem;background:#e6d9f0;color:#4a2a63;border-radius:999px;padding:.1rem .5rem;margin-right:.4rem}
+.kbd{display:inline-block;border:1px solid #b9b0a0;border-bottom-width:2px;border-radius:5px;background:#fff;padding:.05em .45em;font-family:var(--mono);font-size:.85em}
+.who{font-size:.78rem;display:inline-block;background:#1d4d73;color:#fff;border-radius:4px;padding:.05rem .4rem;margin-right:.35rem}
+.who.lap{background:#0b5f4f}.who.both{background:#5c3d7a}
+.alt{font-size:.82rem;color:var(--mu);margin:.35rem 0 0}
+.muted{font-size:.76rem;color:var(--mu)}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--ln);font-size:.82rem;color:var(--mu)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav{position:relative;height:auto;max-height:42vh;border-right:0;border-bottom:1px solid var(--ln)}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <a class="back" href="index.html">资料总目录</a>
+  <a class="back" href="zero-basis-full-guide.html">0基础保姆级</a>
+  <a class="back" href="enterprise.html">企业级进阶</a>
+  <div class="brand">出差远程 SSH 教程</div>
+  <div class="meta">办公室 Spark · 差旅电脑操作</div>
+  <ol>
+    <li><a href="#start">0. 怎么用这篇</a></li>
+    <li><a href="#quick" style="font-weight:700;color:#0b5f4f">★ 0.5 十分钟极简版</a></li>
+    <li><a href="#idea">1. 先搞懂三件事</a></li>
+    <li><a href="#choose">2. 选哪条路</a></li>
+    <li><a href="#prep">3. 出差前总检查表</a></li>
+    <li><a href="#spark">4. 在 DGX Spark 上设置</a></li>
+    <li><a href="#laptop">5. 在出差电脑上设置</a></li>
+    <li><a href="#test">6. 出门前联调验收</a></li>
+    <li><a href="#daily">7. 出差日常怎么连</a></li>
+    <li><a href="#webui">8. 远程打开聊天网页</a></li>
+    <li><a href="#tmux">9. 长时间任务别断</a></li>
+    <li><a href="#files">10. 传文件</a></li>
+    <li><a href="#ide">11. Cursor / VS Code 远程</a></li>
+    <li><a href="#company">12. 公司网与 IT 要注意</a></li>
+    <li><a href="#secure">13. 安全清单</a></li>
+    <li><a href="#fix">14. 故障急救</a></li>
+    <li><a href="#cheat">15. 一页速查卡</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <h1>出差远程操作 DGX Spark<br />保姆级 SSH 教程</h1>
+  <p>场景：Spark <strong>放在办公室</strong>，你经常<strong>出差</strong>，要用自己的笔记本电脑远程敲命令、看日志、开知识库网页。</p>
+  <p>推荐主路径：<strong>Tailscale 私有网络 + SSH 密钥登录</strong>（与 NVIDIA 官方 playbook 一致）。<strong>不要</strong>把 22 端口直接映射到公网。</p>
+  <p style="margin-top:.85rem;font-size:.9rem;background:rgba(0,0,0,.2);padding:.65rem .85rem;border-radius:10px;">
+    图例：<span class="who">Spark</span>在办公室机器上做　
+    <span class="who lap">电脑</span>在出差笔记本上做　
+    <span class="who both">两边</span>都要做
+  </p>
+</header>
+
+<div class="call w">
+  <strong>先读这条红线</strong>
+  在酒店/机场把「路由器端口转发 22」或「Spark 暴露到公网 IP」当远程方案，等于把机器密码/漏洞挂在大街上。
+  本教程只教<strong>加密隧道进内网</strong>：Tailscale（首选）或公司 VPN / 跳板。若公司禁止第三方 VPN，请 IT 提供合规通道后再 SSH。
+</div>
+
+<section id="start">
+  <h2>0. 怎么用这篇</h2>
+  <ol>
+    <li><strong>赶时间就只看下面的 0.5 节</strong>（十分钟极简版），够你出差用。</li>
+    <li>要正经配好（密钥、网页隧道、长任务不断线），再从第 1 节顺着往下做。</li>
+    <li><strong>务必还在办公室时做完</strong>。人已经出差再补救会非常被动。</li>
+    <li>每一步看「该看到什么」；不对就先看第 14 节急救。</li>
+    <li>命令整行复制；尖括号 <code>&lt;用户名&gt;</code> 要换成你自己的。</li>
+    <li>不会 Linux 也没关系：把 Spark 当「远程一台 Ubuntu」，你在笔记本开终端连过去即可。</li>
+  </ol>
+  <div class="grid">
+    <div class="card"><h4>你需要准备</h4>
+      <ul>
+        <li>办公室 DGX Spark（已能本机登录）</li>
+        <li>出差用 Windows / macOS 笔记本</li>
+        <li>两边都能上互联网</li>
+        <li>一个邮箱（Google / Microsoft / GitHub 等，用于 Tailscale）</li>
+        <li>约 40–60 分钟安静时间（首次）</li>
+      </ul>
+    </div>
+    <div class="card"><h4>你最终能做到</h4>
+      <ul>
+        <li>酒店 Wi‑Fi 下一行命令 SSH 进 Spark</li>
+        <li>浏览器访问办公室里的 Open WebUI</li>
+        <li>模型下载/微调中途断网也不白做（tmux）</li>
+        <li>用 Cursor / VS Code 远程改文件</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="quick">
+  <h2>0.5 十分钟极简版</h2>
+  <p>只保留「不做就一定连不上」的步骤。密钥、网页隧道、tmux 全部先跳过，等你真需要时再回来看第 4 节以后。</p>
+
+  <div class="call w">
+    <strong>先说清楚这一版的取舍</strong>
+    极简版用<strong>密码登录</strong>，省掉整套密钥配置。安全性来自 Tailscale 私有网络本身——机器<strong>没有</strong>暴露在公网上，
+    外面的扫描器碰不到它。前提是：<strong>Spark 的登录密码必须够强</strong>（别用 <code>123456</code>、<code>spark2026</code> 这种）。
+    如果这台机器要给多人用、或者放了企业敏感数据，请按完整版把密钥配上（第 5 节）。
+  </div>
+
+  <h3>A. 在 Spark 上（约 5 分钟）</h3>
+  <div class="step">
+    <div class="n">1</div>
+    <div>
+      <span class="who">Spark</span>
+      <p>在 Spark 本机打开终端（<span class="kbd">Ctrl</span>+<span class="kbd">Alt</span>+<span class="kbd">T</span>），<strong>整段复制粘贴</strong>执行：</p>
+<pre><code>## 记下你的用户名，笔记本那边要用
+whoami
+
+## 装 Tailscale（官方一键脚本，自动识别 ARM64）
+curl -fsSL https://tailscale.com/install.sh | sh
+
+## 确保 SSH 服务开着
+sudo systemctl enable ssh --now
+
+## 禁止休眠，否则你在外地会连不上也叫不醒
+sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+
+## 防火墙放行（没装 ufw 也不会报错，可以照跑）
+sudo ufw allow in on tailscale0 2&gt;/dev/null || true</code></pre>
+      <div class="see"><strong>该看到：</strong><code>whoami</code> 打印的用户名<strong>先记下来</strong>；Tailscale 脚本最后显示安装完成。</div>
+      <p class="alt">这条一键脚本和第 4.4 节手动加仓库的四条命令效果相同，是 Tailscale 官方提供的安装方式。DGX OS 基于 Ubuntu 24.04、架构为 arm64，脚本会自动选对包。</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="n">2</div>
+    <div>
+      <span class="who">Spark</span>
+      <p>登录 Tailscale：</p>
+<pre><code>sudo tailscale up</code></pre>
+      <p>屏幕会打印一个 <code>https://login.tailscale.com/...</code> 网址。用浏览器（手机也行）打开它，
+      选一个邮箱账号登录并点授权。<strong>记住用的是哪个账号</strong>，笔记本那边必须用同一个。</p>
+      <p>然后拿到这台机器的地址：</p>
+<pre><code>tailscale ip -4</code></pre>
+      <div class="see"><strong>该看到：</strong>一串 <code>100.</code> 开头的地址，例如 <code>100.64.12.34</code>。<strong>抄下来</strong>，下一步要用。</div>
+    </div>
+  </div>
+
+  <h3>B. 在出差笔记本上（约 3 分钟）</h3>
+  <div class="step">
+    <div class="n">3</div>
+    <div>
+      <span class="who lap">电脑</span>
+      <ol>
+        <li>打开 <a href="https://tailscale.com/download" target="_blank" rel="noopener">tailscale.com/download</a>，下载安装 Windows 版。</li>
+        <li>安装后点右下角托盘图标 → <strong>Log in</strong>，用<strong>刚才同一个邮箱账号</strong>登录。</li>
+        <li>托盘显示 <strong>Connected</strong> 即可。</li>
+      </ol>
+      <p>然后按 <span class="kbd">Win</span>+<span class="kbd">R</span> 输入 <code>powershell</code> 回车，执行（两处换成你自己的）：</p>
+<pre><code>ssh &lt;用户名&gt;@100.64.12.34</code></pre>
+      <p>第一次会问 <code>Are you sure you want to continue connecting</code>，输入完整的 <code>yes</code> 回车。然后输入 Spark 的登录密码（<strong>输入时屏幕不显示任何字符，这是正常的</strong>，打完直接回车）。</p>
+      <div class="see"><strong>该看到：</strong>提示符变成 <code>用户名@主机名:~$</code>，说明你已经在办公室那台机器上了。敲 <code>nvidia-smi</code> 能看到 GPU 信息。退出敲 <code>exit</code>。</div>
+    </div>
+  </div>
+
+  <h3>C. 出门前这两件事一定要做</h3>
+  <div class="step">
+    <div class="n">4</div>
+    <div>
+      <span class="who both">两边</span>
+      <p><strong>① 关掉密钥过期</strong>（不做的话，过一段时间会突然要求重新登录授权，人在外地就彻底失联了）：</p>
+      <p>打开 <a href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener">login.tailscale.com/admin/machines</a> →
+      找到那台 Spark → 点右侧 <code>…</code> → 选 <strong>Disable key expiry</strong>。</p>
+      <p><strong>② 用手机热点实测一次</strong>（这一步不能省）：</p>
+      <p>笔记本<strong>断开办公室 Wi‑Fi</strong>，改连手机热点，再执行一次上面的 <code>ssh</code> 命令。能进去，才算真的能出差用。</p>
+      <div class="err">
+        <strong>为什么必须实测：</strong>Tailscale 在中国大陆没有官方中继节点。
+        两台设备能直接打通时很快；打不通就要绕到境外中继，表现为很卡甚至连不上。
+        这跟你所在的网络环境有关，<strong>只能实测，猜不出来</strong>。<br />
+        如果热点下连不上或慢得没法用：贵公司若有 VPN，改用第 2 节的<strong>方案 B</strong>（连上 VPN 后直接 <code>ssh 用户名@192.168.x.x</code>，Spark 上什么都不用装）。
+      </div>
+    </div>
+  </div>
+
+  <h3>做完了。接下来看情况回来补</h3>
+  <table>
+    <thead><tr><th>你想解决的问题</th><th>去看</th></tr></thead>
+    <tbody>
+      <tr><td>不想每次都输密码，也想更安全</td><td>第 5 节（SSH 密钥）</td></tr>
+      <tr><td>出差时想打开知识库聊天网页</td><td>第 8 节（端口转发）</td></tr>
+      <tr><td>下载模型/微调，怕中途断网前功尽弃</td><td>第 9 节（tmux）</td></tr>
+      <tr><td>要传文件</td><td>第 10 节</td></tr>
+      <tr><td>想用 Cursor / VS Code 远程改代码</td><td>第 11 节</td></tr>
+      <tr><td>连不上了，要排查</td><td>第 14 节（故障急救）</td></tr>
+      <tr><td>公司 IT 问起合规怎么答</td><td>第 12、13 节</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="idea">
+  <h2>1. 先搞懂三件事</h2>
+
+  <h3>1.1 SSH 是什么</h3>
+  <p><strong>SSH</strong> = 加密的「远程终端」。笔记本出现 <code>$</code> 或 <code>username@spark:~$</code> 提示符后，你敲的命令其实在<strong>办公室那台 Spark</strong>上执行。</p>
+
+  <h3>1.2 为什么不能「直接映射 22 端口」</h3>
+  <figure class="shot">
+    <img src="images/scenarios/ssh-topology-good-bad.jpg" alt="错误：公网开放 SSH；正确：经私有 VPN 网格连接" width="1280" height="853" loading="lazy" />
+    <figcaption><span class="tag">AI 示意图</span>左边是危险做法；右边是本教程推荐做法。</figcaption>
+  </figure>
+
+  <h3>1.3 Tailscale 是什么</h3>
+  <p>在 Spark 和笔记本上各装一个客户端，用<strong>同一个账号</strong>登录后，两边进入同一个私有网络（tailnet），各自得到类似 <code>100.x.x.x</code> 的地址。然后用普通 SSH 连这个地址即可——酒店路由器不用改，公司防火墙一般也不用开端口。</p>
+  <figure class="shot">
+    <img src="images/scenarios/ssh-tailscale-mesh.jpg" alt="出差电脑与办公室 Spark 经 Tailscale 私有网络相连" width="1280" height="853" loading="lazy" />
+    <figcaption><span class="tag">AI 示意图</span>两边在线即可互通；流量加密。</figcaption>
+  </figure>
+  <div class="call">
+    <strong>和 NVIDIA Sync 的关系</strong>
+    Sync 偏「本机/官方远程桌面与服务发现」；出差跨公网更稳的是 Tailscale（官方有 <a href="https://github.com/NVIDIA/dgx-spark-playbooks/tree/main/nvidia/tailscale" target="_blank" rel="noopener">playbook</a>）。也可以：Tailscale 负责网络，Sync/浏览器负责界面。
+  </div>
+</section>
+
+<section id="choose">
+  <h2>2. 选哪条路（按公司政策）</h2>
+  <table>
+    <thead><tr><th>方案</th><th>适合谁</th><th>优点</th><th>注意</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>A. Tailscale + SSH</strong>（本教程主线）</td>
+        <td>个人/小团队、政策允许</td>
+        <td>官方 playbook 推荐、不用改路由器、手机也能管</td>
+        <td>需公司允许；国内无官方中继节点，<strong>打洞失败时会很慢</strong>，务必先按 §6 实测</td>
+      </tr>
+      <tr>
+        <td><strong>B. 公司 VPN + SSH</strong></td>
+        <td>有统一 VPN（含 MikroTik 等边界）</td>
+        <td>合规、审计友好</td>
+        <td>先 VPN 再 SSH 到办公室局域网 IP</td>
+      </tr>
+      <tr>
+        <td><strong>C. 跳板机</strong></td>
+        <td>IT 提供堡垒机</td>
+        <td>最符合大企业规范</td>
+        <td>按 IT 文档；本教程不替代堡垒流程</td>
+      </tr>
+      <tr>
+        <td><strong>禁止</strong>：公网 DNAT 22 / 改弱口令直连</td>
+        <td>—</td>
+        <td>—</td>
+        <td>扫描器几分钟内会敲门</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>下面默认走 <strong>方案 A</strong>。若只能走 B：把文中「Tailscale IP」换成「VPN 之后的办公室局域网 IP」，SSH 步骤相同。</p>
+</section>
+
+<section id="prep">
+  <h2>3. 出差前总检查表（请打印）</h2>
+  <p>下面每一项都对应正文里的一节。<strong>全部打勾再出差</strong>；漏一项都可能让你在外地卡住。</p>
+  <ul class="chk">
+    <li>Spark 插电、走有线网（别只靠 Wi‑Fi）　<span class="muted">§4.3</span></li>
+    <li>已禁止系统休眠：<code>systemctl mask sleep.target ...</code>　<span class="muted">§4.3</span></li>
+    <li>BIOS 设为「来电自启」，跳闸后能自己开机　<span class="muted">§4.3</span></li>
+    <li>知道 Spark 的<strong>用户名</strong>（<code>whoami</code>）和<strong>局域网 IP</strong>（<code>hostname -I</code>）　<span class="muted">§4.1</span></li>
+    <li>SSH 服务 <code>active (running)</code>　<span class="muted">§4.2</span></li>
+    <li>Tailscale 两边登录<strong>同一账号</strong>，<code>tailscale status</code> 都在线　<span class="muted">§4.5 / §5.2</span></li>
+    <li>管理台已对 Spark 点 <strong>Disable key expiry</strong>　<span class="muted">§4.5</span></li>
+    <li>若 ufw 是 active，已执行 <code>ufw allow in on tailscale0</code>　<span class="muted">§4.6</span></li>
+    <li>笔记本私钥权限已用 <code>icacls</code> 收紧　<span class="muted">§5.3</span></li>
+    <li>公钥已装到 Spark，并已<strong>验证过文件内容和权限</strong>　<span class="muted">§5.4</span></li>
+    <li><code>~/.ssh/config</code> 写好且 <code>ssh -G spark</code> 自检通过　<span class="muted">§5.5</span></li>
+    <li><strong>办公室内网</strong>密钥登录成功，不再需要输 Spark 密码　<span class="muted">§5.7</span></li>
+    <li><strong>手机热点</strong>下也连通，并确认是 direct 还是中继　<span class="muted">§6</span></li>
+    <li>网页隧道试通过一次　<span class="muted">§8</span></li>
+    <li>tmux 已装好　<span class="muted">§9</span></li>
+    <li>Open WebUI 等容器带 <code>--restart unless-stopped</code>，断电恢复后自动起来</li>
+    <li>记下应急信息：在场同事电话、机器摆放位置、共享存储上的备份路径</li>
+  </ul>
+</section>
+
+<section id="spark">
+  <h2>4. 在 DGX Spark 上设置</h2>
+  <p>以下全部在<strong>办公室、能摸到机器时</strong>完成。接键盘显示器，或先用局域网 SSH。</p>
+
+  <h3>4.1 确认系统与账号</h3>
+  <div class="step">
+    <div class="n">1</div>
+    <div>
+      <span class="who">Spark</span>
+      <p>打开终端（本机桌面：<span class="kbd">Ctrl</span>+<span class="kbd">Alt</span>+<span class="kbd">T</span>），执行：</p>
+<pre><code>whoami
+hostname
+lsb_release -a
+hostname -I
+ping -c 3 223.5.5.5</code></pre>
+      <div class="see">
+        <strong>该看到：</strong><code>whoami</code> 打印你的用户名（后面所有 <code>&lt;用户名&gt;</code> 用它）；
+        <code>hostname -I</code> 打印局域网 IP（如 <code>192.168.x.x</code>，第 6 节办公室内测试要用）；
+        <code>lsb_release</code> 里 Codename 一般是 <code>noble</code>（Ubuntu 24.04 系）。
+      </div>
+      <div class="err">
+        <strong>别用 <code>ping 8.8.8.8</code> 判断有没有网。</strong>国内很多企业网/运营商对它丢包甚至完全不通，
+        你会误以为「机器断网了」。上面用的 <code>223.5.5.5</code> 是阿里公共 DNS，国内可达性更好。
+      </div>
+      <div class="err">
+        <strong>若 Codename 不是 <code>noble</code></strong>（例如 <code>jammy</code>）：第 4.4 节安装 Tailscale 时把命令里的
+        <code>noble</code> 全部换成你看到的那个词，否则会装不上。
+      </div>
+    </div>
+  </div>
+
+  <h3>4.2 安装并启用 SSH 服务</h3>
+  <div class="step">
+    <div class="n">2</div>
+    <div>
+      <span class="who">Spark</span>
+<pre><code>systemctl status ssh --no-pager</code></pre>
+      <p>若显示 <code>active (running)</code>，跳到 4.3。否则：</p>
+<pre><code>sudo apt update
+sudo apt install -y openssh-server
+sudo systemctl enable ssh --now
+systemctl status ssh --no-pager</code></pre>
+      <div class="see"><strong>该看到：</strong>绿色或灰色文字里有 <code>active (running)</code>。</div>
+      <div class="err"><strong>若提示要密码：</strong>输入你登录 Spark 桌面的密码，输入时屏幕<strong>不会显示星号</strong>，输完回车即可。</div>
+    </div>
+  </div>
+
+  <h3>4.3 让机器别「睡着」</h3>
+  <div class="step">
+    <div class="n">3</div>
+    <div>
+      <span class="who">Spark</span>
+      <p>机器一旦挂起，你在外地就<strong>连不上也叫不醒</strong>。两件事都要做。</p>
+      <p><strong>① 图形界面</strong>（在 Spark 本机桌面操作）：设置 → 电源 → 「空白屏幕」「自动挂起」都设为<strong>从不</strong>。</p>
+      <p><strong>② 从系统层面彻底禁止休眠</strong>（这条经 SSH 执行也有效，推荐）：</p>
+<pre><code>sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target</code></pre>
+      <div class="see"><strong>该看到：</strong>四行 <code>Created symlink ...</code>。之后系统不会再自动睡过去。</div>
+      <div class="err">
+        <strong>不要用 <code>gsettings</code> 那条命令来做这件事。</strong>它依赖图形会话，
+        你通过 SSH 执行时通常会报 <code>Failed to connect to the bus</code>，而且它只管息屏，管不住 systemd 挂起。
+      </div>
+      <p>如需撤销（回办公室后想恢复默认）：</p>
+<pre><code>sudo systemctl unmask sleep.target suspend.target hibernate.target hybrid-sleep.target</code></pre>
+      <div class="call w">
+        <strong>还要保证</strong>：办公室电源稳定（有 UPS 更好）；保洁/保安不会拔插头；
+        网线插在交换机上而不是会定时断电的插座排；机箱上贴一张「AI 服务器，勿断电，问题找 XXX」。
+      </div>
+      <div class="call">
+        <strong>顺手做：来电自启</strong>
+        进 BIOS/UEFI 把「AC Power Loss / Restore on AC Power」设为 <strong>Power On</strong>，
+        这样办公室跳闸恢复后机器会自己开机，你在外地不必求人按电源键。
+      </div>
+    </div>
+  </div>
+
+  <h3>4.4 安装 Tailscale（官方仓库）</h3>
+  <div class="step">
+    <div class="n">4</div>
+    <div>
+      <span class="who">Spark</span>
+      <p>与 <a href="https://github.com/NVIDIA/dgx-spark-playbooks/blob/main/nvidia/tailscale/README.md" target="_blank" rel="noopener">NVIDIA Tailscale playbook</a> 一致：</p>
+<pre><code>sudo apt update
+sudo apt install -y curl gnupg
+
+curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg | \
+  sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg &gt; /dev/null
+
+curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.tailscale-keyring.list | \
+  sudo tee /etc/apt/sources.list.d/tailscale.list
+
+sudo apt update
+sudo apt install -y tailscale
+tailscale version
+sudo systemctl status tailscaled --no-pager</code></pre>
+    </div>
+  </div>
+
+  <h3>4.5 登录 Tailscale 并记下地址</h3>
+  <div class="step">
+    <div class="n">5</div>
+    <div>
+      <span class="who">Spark</span>
+<pre><code>sudo tailscale up</code></pre>
+      <p>终端会出现一个 <code>https://login.tailscale.com/...</code> 链接。用浏览器打开，用你选定的账号登录并授权。</p>
+<pre><code>## 让你以后不用 sudo 也能敲 tailscale 命令
+sudo tailscale set --operator=$USER
+
+tailscale status
+tailscale ip -4</code></pre>
+      <div class="see"><strong>该看到：</strong>一串以 <code>100.</code> 开头的 IP（例如 <code>100.64.12.34</code>），以及这台机器的 Tailscale 主机名。用便签或密码管理器记下三样：<strong>用户名</strong>、<strong>主机名</strong>、<strong>100.x 地址</strong>。</div>
+      <div class="call w">
+        <strong>必做：关闭密钥过期</strong>
+        打开 <a href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener">Tailscale Machines</a> → 找到这台 Spark → <code>…</code> → <strong>Disable key expiry</strong>。
+        默认约 180 天后需要重新登录授权，人在外地时会<strong>直接失联且无法自救</strong>。这一步别跳。
+      </div>
+      <div class="err">
+        <strong>国内网络的现实提醒（很重要）</strong><br />
+        Tailscale 官方<strong>在中国大陆没有部署中继（DERP）节点</strong>。两台设备能直连打洞时速度很好；
+        一旦打洞失败回落到中继，流量要绕到境外节点，表现为<strong>延迟高、卡顿、甚至间歇连不上</strong>（晚高峰更明显）。
+        所以第 6 节的「手机热点实测」不是走过场，是必须做的可行性验证。
+      </div>
+      <p>判断你现在是直连还是绕中继：</p>
+<pre><code>tailscale netcheck</code></pre>
+      <div class="see"><strong>该看到：</strong><code>UDP: true</code> 说明能打洞（好）。若 <code>UDP: false</code>，多半只能走中继，出差体验会差，请优先考虑第 2 节的方案 B（公司 VPN）。</div>
+    </div>
+  </div>
+
+  <h3>4.6 防火墙（可选但推荐）</h3>
+  <div class="step">
+    <div class="n">6</div>
+    <div>
+      <span class="who">Spark</span>
+      <p>先看防火墙开没开：</p>
+<pre><code>sudo ufw status</code></pre>
+      <p>若显示 <code>inactive</code>，本步跳过。若显示 <code>active</code>，执行这两条：</p>
+<pre><code>## 允许 SSH
+sudo ufw allow OpenSSH
+
+## 关键：放行 Tailscale 虚拟网卡上的流量
+sudo ufw allow in on tailscale0</code></pre>
+      <div class="err">
+        <strong>第二条不能省。</strong>ufw 默认策略是「拒绝入站」，它同样会挡住从 tailscale0 进来的连接。
+        很多人「局域网能连、出差连不上」就是漏了这条。
+      </div>
+      <div class="call w">
+        <strong>不要做的事</strong>：在路由器/边界网关上把公网 22、8080、12000 端口映射（DNAT）到 Spark。
+        出差访问网页请走第 8 节的 <strong>SSH 隧道</strong>。
+      </div>
+    </div>
+  </div>
+
+  <h3>4.7 准备接收笔记本公钥的目录</h3>
+  <div class="step">
+    <div class="n">7</div>
+    <div>
+      <span class="who">Spark</span>
+<pre><code>mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+touch ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys</code></pre>
+      <p>公钥内容等第 5 节笔记本生成后再粘贴进来（或用 <code>ssh-copy-id</code>）。</p>
+    </div>
+  </div>
+</section>
+
+<section id="laptop">
+  <h2>5. 在出差电脑上设置</h2>
+  <p>以下以 <strong>Windows 10/11</strong> 为主（你当前环境）；macOS 差异在每步末尾一句说明。</p>
+
+  <h3>5.1 确认自带 OpenSSH 客户端</h3>
+  <div class="step">
+    <div class="n">1</div>
+    <div>
+      <span class="who lap">电脑</span>
+      <p>按 <span class="kbd">Win</span>+<span class="kbd">R</span>，输入 <code>powershell</code> 回车，执行：</p>
+<pre><code>ssh -V</code></pre>
+      <div class="see"><strong>该看到：</strong>类似 <code>OpenSSH_for_Windows_...</code>。若提示不是内部命令：设置 → 应用 → 可选功能 → 添加 <strong>OpenSSH 客户端</strong>。</div>
+      <p class="alt">macOS：打开「终端」，同样 <code>ssh -V</code>，一般已自带。</p>
+    </div>
+  </div>
+
+  <h3>5.2 安装 Tailscale</h3>
+  <div class="step">
+    <div class="n">2</div>
+    <div>
+      <span class="who lap">电脑</span>
+      <ol>
+        <li>打开 <a href="https://tailscale.com/download" target="_blank" rel="noopener">tailscale.com/download</a>，下载 Windows 安装包。</li>
+        <li>安装后托盘出现 Tailscale 图标 → <strong>Log in</strong>。</li>
+        <li>必须与 Spark <strong>同一账号</strong>登录。</li>
+      </ol>
+      <p>登录后在 PowerShell：</p>
+<pre><code>tailscale status
+tailscale ip -4</code></pre>
+      <div class="see"><strong>该看到：</strong>列表里有你的笔记本和 Spark，状态 Active / 在线。</div>
+    </div>
+  </div>
+
+  <h3>5.3 生成 SSH 密钥（推荐 ed25519）</h3>
+  <figure class="shot">
+    <img src="images/scenarios/ssh-key-auth.jpg" alt="私钥留在笔记本，公钥放到 Spark 的 authorized_keys" width="1280" height="853" loading="lazy" />
+    <figcaption><span class="tag">AI 示意图</span>私钥永远不要发微信/邮件；只复制 .pub 公钥。</figcaption>
+  </figure>
+  <div class="step">
+    <div class="n">3</div>
+    <div>
+      <span class="who lap">电脑</span>
+<pre><code>## Windows PowerShell
+mkdir $env:USERPROFILE\.ssh -Force
+ssh-keygen -t ed25519 -f $env:USERPROFILE\.ssh\id_ed25519_spark -C "travel-laptop"</code></pre>
+      <p>提示 <code>Enter passphrase</code>：建议设一个<strong>好记的口令</strong>（笔记本丢了也多一层保护）。输入时不显示字符，要输两遍。空口令能用但不推荐。</p>
+      <p><strong>然后必须修一下 Windows 的文件权限</strong>，否则 SSH 会拒绝使用这把钥匙：</p>
+<pre><code>icacls $env:USERPROFILE\.ssh\id_ed25519_spark /inheritance:r
+icacls $env:USERPROFILE\.ssh\id_ed25519_spark /grant:r "$($env:USERNAME):(R)"</code></pre>
+      <div class="err">
+        <strong>为什么要这步：</strong>Windows 新建文件默认继承了一堆用户的权限。
+        不改的话，连接时会报
+        <code>UNPROTECTED PRIVATE KEY FILE / Permissions for '...' are too open</code>，
+        然后<strong>直接拒绝登录</strong>。这是 Windows 上最常见的一个卡点。
+      </div>
+      <p class="alt">若第二条报 <code>No mapping between account names...</code>（多见于加了域的公司电脑），把用户名换成带域的完整写法：<code>icacls ... /grant:r "$($env:USERDOMAIN)\$($env:USERNAME):(R)"</code>。</p>
+      <p>最后打印公钥，准备装到 Spark 上：</p>
+<pre><code>Get-Content $env:USERPROFILE\.ssh\id_ed25519_spark.pub</code></pre>
+      <div class="see"><strong>该看到：</strong>一行以 <code>ssh-ed25519 AAAA...</code> 开头、以 <code>travel-laptop</code> 结尾的长字符串。</div>
+      <div class="err"><strong>千万别复制</strong>没有 <code>.pub</code> 后缀的那个文件——那是私钥，泄露等于把机器交出去。公钥（<code>.pub</code>）才是可以给出去的。</div>
+      <p class="alt">macOS：<code>ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_spark -C "travel-laptop"</code>，然后 <code>chmod 600 ~/.ssh/id_ed25519_spark</code>，再 <code>cat ~/.ssh/id_ed25519_spark.pub</code>。</p>
+    </div>
+  </div>
+
+  <h3>5.4 把公钥装到 Spark</h3>
+  <div class="step">
+    <div class="n">4</div>
+    <div>
+      <span class="who both">两边</span>
+      <p>三选一。<strong>Windows 用户推荐方法一</strong>；方法三最笨但最不会错。</p>
+
+      <h4>方法一：PowerShell 一条命令（推荐）</h4>
+      <p>在笔记本 PowerShell 执行，会要求输一次 Spark 的登录密码：</p>
+<pre><code>$pub = Get-Content "$env:USERPROFILE\.ssh\id_ed25519_spark.pub"
+ssh &lt;用户名&gt;@&lt;局域网IP&gt; "mkdir -p ~/.ssh &amp;&amp; chmod 700 ~/.ssh &amp;&amp; echo '$pub' &gt;&gt; ~/.ssh/authorized_keys &amp;&amp; chmod 600 ~/.ssh/authorized_keys"</code></pre>
+      <div class="err">
+        <strong>不要用 <code>type 公钥文件 | ssh ...</code> 这种管道写法。</strong>
+        Windows PowerShell 往外部程序传管道时会改编码、加 BOM 和换行符，
+        公钥落到 <code>authorized_keys</code> 里会混入<strong>看不见的字符</strong>，
+        结果就是「文件里看着明明有公钥，登录却一直 Permission denied」，极难排查。
+        上面先读进变量 <code>$pub</code> 再 <code>echo</code> 就没有这个问题。
+      </div>
+
+      <h4>方法二：有 ssh-copy-id 的话（Git Bash / macOS）</h4>
+<pre><code>ssh-copy-id -i ~/.ssh/id_ed25519_spark.pub &lt;用户名&gt;@&lt;局域网IP&gt;</code></pre>
+      <p class="alt">Windows 自带的 OpenSSH <strong>没有</strong> <code>ssh-copy-id</code>，这条只能在 Git Bash、WSL 或 macOS 终端里用。</p>
+
+      <h4>方法三：手动粘贴（最保险）</h4>
+      <p>在笔记本上复制那一行公钥，然后到 Spark 上（本机键盘或已有 SSH 会话）：</p>
+<pre><code>nano ~/.ssh/authorized_keys</code></pre>
+      <p>粘贴成<strong>独立的一行</strong>（终端里一般是鼠标右键或 <span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">V</span>），
+      然后 <span class="kbd">Ctrl</span>+<span class="kbd">O</span> 回车保存，<span class="kbd">Ctrl</span>+<span class="kbd">X</span> 退出。</p>
+
+      <h4>装完一定要验证</h4>
+      <p>在 Spark 上执行：</p>
+<pre><code>wc -l ~/.ssh/authorized_keys
+tail -c 100 ~/.ssh/authorized_keys
+ls -ld ~/.ssh ; ls -l ~/.ssh/authorized_keys</code></pre>
+      <div class="see">
+        <strong>该看到：</strong>行数与你装的公钥数量一致（一把钥匙就是 1）；
+        末尾能看到你写的注释 <code>travel-laptop</code>；
+        权限是 <code>drwx------</code>（.ssh）和 <code>-rw-------</code>（authorized_keys）。
+      </div>
+      <div class="err">
+        <strong>若公钥被拆成了两行</strong>（复制时被换行截断），登录必然失败。用 <code>nano</code> 打开删掉重来，
+        确保一把公钥完整占一行。
+      </div>
+    </div>
+  </div>
+
+  <h3>5.5 写 SSH 配置（一劳永逸）</h3>
+  <div class="step">
+    <div class="n">5</div>
+    <div>
+      <span class="who lap">电脑</span>
+      <p>目标文件：<code>C:\Users\&lt;你的Windows用户&gt;\.ssh\config</code>，<strong>没有扩展名</strong>。</p>
+      <div class="err">
+        <strong>不要用记事本「另存为」来建这个文件。</strong>记事本会偷偷存成 <code>config.txt</code>，SSH 根本读不到，
+        而你看资源管理器还以为叫 config（默认隐藏了扩展名）。用下面的命令建最稳。
+      </div>
+      <p>在 PowerShell 里执行，会用记事本打开一个<strong>确定无扩展名</strong>的文件：</p>
+<pre><code>if (-not (Test-Path "$env:USERPROFILE\.ssh\config")) {
+    New-Item -ItemType File -Path "$env:USERPROFILE\.ssh\config" | Out-Null
+}
+notepad "$env:USERPROFILE\.ssh\config"</code></pre>
+      <p class="alt">先判断再创建，是为了避免你已有的 config（可能配着 GitHub 等其他主机）被覆盖掉。已有内容的话，把下面这段<strong>追加到文件末尾</strong>即可。</p>
+      <p>粘贴以下内容后保存（缩进用空格，几个空格都行）：</p>
+<pre><code>Host spark
+    HostName 100.64.12.34
+    User &lt;用户名&gt;
+    IdentityFile ~/.ssh/id_ed25519_spark
+    IdentitiesOnly yes
+    ServerAliveInterval 30
+    ServerAliveCountMax 6
+
+## 可选：专门给网页隧道用的别名
+Host spark-webui
+    HostName 100.64.12.34
+    User &lt;用户名&gt;
+    IdentityFile ~/.ssh/id_ed25519_spark
+    IdentitiesOnly yes
+    LocalForward 18080 127.0.0.1:8080
+    ServerAliveInterval 30</code></pre>
+      <p>两处要改：<code>100.64.12.34</code> 换成 4.5 记下的 Tailscale IP（也可填 Tailscale 主机名）；<code>&lt;用户名&gt;</code> 换成 4.1 里 <code>whoami</code> 的结果。</p>
+      <div class="see">
+        <strong>验证配置被读到了：</strong><code>ssh -G spark</code>，输出里的 <code>hostname</code> / <code>user</code> 应该是你刚填的值。
+        若输出的 hostname 还是 <code>spark</code>，说明文件名或位置不对。
+      </div>
+      <div class="call">
+        <strong>各字段干嘛的</strong><br />
+        <code>IdentitiesOnly yes</code>：只用指定的这把钥匙，避免电脑里钥匙多时把服务器试到拒绝连接。<br />
+        <code>ServerAliveInterval 30</code>：每 30 秒发个心跳，防止酒店/机场 NAT 把闲置连接掐掉。<br />
+        <code>LocalForward</code>：见第 8 节，打开网页用。
+      </div>
+      <div class="see">以后出差只需一句：<code>ssh spark</code></div>
+    </div>
+  </div>
+
+  <h3>5.6 免去反复输密钥口令（可选但很省心）</h3>
+  <div class="step">
+    <div class="n">6</div>
+    <div>
+      <span class="who lap">电脑</span>
+      <p>若 5.3 设了 passphrase，默认每次连接都要输一遍。把钥匙交给 Windows 自带的 ssh-agent 保管，就只需开机后输一次。</p>
+      <p><strong>以管理员身份</strong>打开 PowerShell（开始菜单搜 PowerShell → 右键「以管理员身份运行」）：</p>
+<pre><code>Get-Service ssh-agent | Set-Service -StartupType Automatic
+Start-Service ssh-agent</code></pre>
+      <p>然后回到<strong>普通</strong> PowerShell 窗口：</p>
+<pre><code>ssh-add $env:USERPROFILE\.ssh\id_ed25519_spark
+ssh-add -l</code></pre>
+      <div class="see"><strong>该看到：</strong>输入口令后提示 <code>Identity added</code>；<code>ssh-add -l</code> 能列出这把钥匙。</div>
+      <p class="alt">macOS：<code>ssh-add --apple-use-keychain ~/.ssh/id_ed25519_spark</code></p>
+    </div>
+  </div>
+
+  <h3>5.7 在办公室先连一次（局域网）</h3>
+  <div class="step">
+    <div class="n">7</div>
+    <div>
+      <span class="who lap">电脑</span>
+      <p>正式出差前，先在办公室内网证明「密钥能用」，再去证明「跨网能通」（第 6 节）。</p>
+<pre><code>ssh -i $env:USERPROFILE\.ssh\id_ed25519_spark &lt;用户名&gt;@&lt;局域网IP&gt;</code></pre>
+      <div class="see"><strong>该看到：</strong><strong>不要求输 Spark 密码</strong>（只可能要求输你的密钥口令），直接进入 <code>用户名@主机:~$</code>。</div>
+      <div class="err">
+        <strong>如果还是问你 Spark 的登录密码</strong>，说明密钥没生效（不是没连上）。按顺序查：
+        ① 5.3 的 <code>icacls</code> 权限修了吗；② 5.4 末尾的验证过了吗；③ 用 <code>ssh -v</code> 看它到底试了哪把钥匙。
+        <strong>先把这个解决掉再出差</strong>，否则一旦到外地，很多补救手段都用不上。
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="test">
+  <h2>6. 出门前联调验收（模拟出差）</h2>
+  <div class="call o"><strong>目标</strong>：笔记本<strong>不要</strong>连办公室 Wi‑Fi，改用手机热点，证明跨网能通。</div>
+  <div class="step">
+    <div class="n">1</div>
+    <div>
+      <span class="who lap">电脑</span>
+      <ol>
+        <li>笔记本连手机热点；确认 Tailscale 托盘仍为 Connected。</li>
+        <li>执行：</li>
+      </ol>
+<pre><code>tailscale status
+tailscale ping &lt;Spark主机名或100.x&gt;
+ssh spark
+nvidia-smi</code></pre>
+      <div class="see">
+        <strong>该看到：</strong>登录后提示符变成 Spark 的主机名；<code>nvidia-smi</code> 打出 GPU 信息。
+        然后输入 <code>exit</code> 退出。
+      </div>
+      <div class="call w">
+        <strong>重点看 <code>tailscale ping</code> 的最后一行</strong><br />
+        出现 <code>via DERP(...)</code> = 走境外中继，延迟高，敲命令会有明显顿挫，传文件会很慢。<br />
+        出现 <code>direct 1.2.3.4:41641</code> = 打洞成功，体验接近本地。<br />
+        通常前几秒是 DERP，几秒后自动切成 direct——多等一会儿再判断。
+        若始终 direct 不了，出差时优先用方案 B（公司 VPN），或参考 4.5 的说明。
+      </div>
+      <div class="err"><strong>若只能在办公室 Wi‑Fi 通、热点不通：</strong>多半是两边没同时在线，或 4.6 的 <code>ufw allow in on tailscale0</code> 漏了，或公司出口拦了 UDP——见第 14 节。</div>
+    </div>
+  </div>
+  <ul class="chk">
+    <li>办公室局域网内密钥登录成功（5.7），<strong>不需要输 Spark 密码</strong></li>
+    <li>手机热点下 <code>ssh spark</code> 成功</li>
+    <li><code>tailscale ping</code> 能达到 <code>direct</code>（或已确认接受中继的速度）</li>
+    <li><code>nvidia-smi</code> 成功</li>
+    <li>第 8 节网页隧道已试通</li>
+    <li>第 9 节 tmux 已装好，并知道怎么 attach</li>
+    <li>Tailscale 管理台已 Disable key expiry</li>
+    <li>同事知道你出差期间机器不能断电、不能拔网线</li>
+  </ul>
+</section>
+
+<section id="daily">
+  <h2>7. 出差日常怎么连</h2>
+  <ol>
+    <li>酒店/机场连上网（有的门户认证页要先浏览器打开任意网站点「同意」）。</li>
+    <li>看 Tailscale 托盘：Connected；必要时点 Connect。</li>
+    <li>打开 PowerShell / Windows Terminal：</li>
+  </ol>
+<pre><code>ssh spark</code></pre>
+  <p>第一次连接会问 <code>Are you sure you want to continue connecting (yes/no)</code>，输入完整的 <code>yes</code> 再回车（只打 <code>y</code> 不行）。之后不会再问。</p>
+  <div class="err">
+    <strong>如果哪天突然警告 <code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></strong>：说明对端指纹变了。
+    常见于 Spark 重装系统、或你把 <code>HostName</code> 改成了另一台机器。
+    确认是自己干的之后，执行 <code>ssh-keygen -R 100.64.12.34</code>（换成你的地址）再重连。
+    <strong>若你并没有做过任何变更，先别输 yes</strong>，打电话跟同事核实机器状态。
+  </div>
+  <h3>常用命令</h3>
+<pre><code>## 看 GPU
+nvidia-smi
+
+## 看 Docker 容器（若用 Open WebUI）
+docker ps
+
+## 看磁盘
+df -h
+
+## 看内存（UMA 机型重点看这个）
+free -h
+
+## 断开 SSH（不会关 Spark）
+exit</code></pre>
+  <div class="call w"><strong>断线 ≠ 关机</strong>：关掉笔记本或断网，只是你的 SSH 会话没了，Spark 仍在办公室跑。但<strong>没开 tmux 的前台任务</strong>可能随会话被杀掉——见第 9 节。</div>
+  <div class="err">
+    <strong>出差期间别轻易执行 <code>sudo reboot</code>。</strong>
+    重启后若 Tailscale 或网络没能自动恢复，你就彻底失联了，只能靠同事到现场。
+    确实必须重启时：① 先确认 <code>systemctl is-enabled tailscaled ssh</code> 都是 <code>enabled</code>；
+    ② 提前通知办公室有人在；③ 重启后等 2–3 分钟再连。
+  </div>
+</section>
+
+<section id="webui">
+  <h2>8. 远程打开聊天网页（端口转发）</h2>
+  <p>办公室 Spark 上 Open WebUI 若监听 <code>8080</code>，出差时<strong>不要</strong>把 8080 暴露公网。用 SSH 把远程 8080「借」到笔记本本地端口。</p>
+  <figure class="shot">
+    <img src="images/scenarios/ssh-port-forward-webui.jpg" alt="浏览器访问本机 18080，经 SSH 隧道到达 Spark 的 8080" width="1280" height="853" loading="lazy" />
+    <figcaption><span class="tag">AI 示意图</span>浏览器只访问自己电脑的 localhost，隧道加密到 Spark。</figcaption>
+  </figure>
+  <div class="step">
+    <div class="n">1</div>
+    <div>
+      <span class="who lap">电脑</span>
+      <p><strong>第一步：先确认服务在跑，并搞清楚它到底监听哪个端口。</strong>另开一个普通 <code>ssh spark</code> 窗口执行：</p>
+<pre><code>docker ps
+curl -I http://127.0.0.1:8080</code></pre>
+      <div class="see">
+        <strong>该看到：</strong><code>docker ps</code> 里有 open-webui 容器，PORTS 列形如 <code>0.0.0.0:8080-&gt;8080/tcp</code>——
+        <strong>箭头左边那个才是你要转发的端口</strong>。<code>curl -I</code> 返回 <code>HTTP/1.1 200</code> 或 <code>3xx</code> 都算正常。
+      </div>
+      <div class="call">
+        <strong>端口对照</strong>
+        本机桌面直接访问常用 <code>8080</code>；NVIDIA Sync 官方远程路径常见 <code>12000</code>。
+        以上面 <code>docker ps</code> 实际看到的为准，不要照抄。
+      </div>
+
+      <p><strong>第二步：在笔记本建隧道</strong>（这个窗口要一直开着，关掉隧道就断）：</p>
+<pre><code>ssh -L 18080:127.0.0.1:8080 spark
+## 若已按 5.5 配好别名，等价于：ssh spark-webui</code></pre>
+      <p><strong>第三步：</strong>浏览器打开 <a href="http://127.0.0.1:18080">http://127.0.0.1:18080</a></p>
+      <div class="see"><strong>该看到：</strong>和在办公室一模一样的 Open WebUI 登录页。</div>
+
+      <div class="err">
+        <strong>看不到页面时，先分清是哪一段断了：</strong><br />
+        ① 命令直接报 <code>bind: Address already in use</code> → 本地 18080 被占，换个号，例如
+        <code>-L 19090:127.0.0.1:8080</code>，浏览器也改成 19090。<br />
+        ② 隧道建上了但浏览器转圈/连接被拒 → Spark 上的服务没起来或端口填错，回第一步用 <code>curl</code> 确认。<br />
+        ③ 页面能开但一直加载不完 → 多半正走境外中继（见第 6 节判断方法），是慢不是坏。
+      </div>
+
+      <div class="call">
+        <strong>不想一直开着窗口？</strong>
+        在后台建隧道（Windows / macOS 通用）：
+<pre><code>ssh -fN -L 18080:127.0.0.1:8080 spark</code></pre>
+        <code>-f</code> 转后台、<code>-N</code> 只做转发不开终端。要关掉它：Windows 用
+        <code>Get-Process ssh | Stop-Process</code>（会关掉所有 ssh 进程），macOS/Linux 用 <code>pkill -f "18080"</code>。
+      </div>
+
+      <div class="call w">
+        <strong>安全提醒</strong>
+        <code>-L 18080:127.0.0.1:8080</code> 只绑定你笔记本自己的回环地址，同咖啡馆的人访问不到，这是对的。
+        不要图省事写成 <code>-L 0.0.0.0:18080:...</code>，那等于把公司知识库开放给整个酒店 Wi‑Fi。
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tmux">
+  <h2>9. 长时间任务别断（tmux）</h2>
+  <p>下载大模型、微调、Reindex：SSH 一断，没放进后台的进程可能被杀。用 <strong>tmux</strong> 开一个「可重连的会话」。</p>
+  <div class="step">
+    <div class="n">1</div>
+    <div>
+      <span class="who">Spark</span>（经 SSH 操作即可）
+      <p><strong>出差前就把 tmux 装好</strong>，别等到人在外地网络不稳时才想起来：</p>
+<pre><code>sudo apt install -y tmux
+tmux new -s work</code></pre>
+      <div class="see"><strong>该看到：</strong>屏幕底部出现一条绿色状态栏，说明你已经在 tmux 会话里了。</div>
+      <p>在这个窗口里启动你的长时间命令（下载模型、微调、Reindex 等）。然后：</p>
+      <ul>
+        <li><strong>暂时离开</strong>：先按 <span class="kbd">Ctrl</span>+<span class="kbd">B</span> 松手，<strong>再</strong>按 <span class="kbd">D</span>。这叫 detach，任务继续在跑。</li>
+        <li>之后就算直接关掉笔记本、断网、飞机起飞，任务都不受影响。</li>
+        <li><strong>换个地方重连后</strong>：</li>
+      </ul>
+<pre><code>ssh spark
+tmux ls
+tmux attach -t work</code></pre>
+      <div class="see"><strong>该看到：</strong><code>tmux ls</code> 列出 <code>work: 1 windows ...</code>；attach 后回到你离开时的画面，日志还在继续刷。</div>
+      <div class="err">
+        <strong>常见误操作：</strong>在 tmux 里输 <code>exit</code> 会<strong>真的关掉</strong>这个会话和里面的任务。
+        想保留任务只能用 <span class="kbd">Ctrl</span>+<span class="kbd">B</span> 再 <span class="kbd">D</span>。
+      </div>
+      <div class="call">
+        <strong>已经忘了开 tmux，任务正在前台跑怎么办？</strong>
+        别关窗口。新开一个 SSH 窗口，用 <code>tmux new -s work</code> 建好会话备用；
+        原任务这次只能守着跑完（或接受中断重来）。下次记得<strong>先 tmux 再启动任务</strong>。<br />
+        另一种一次性写法：<code>nohup 你的命令 &gt; ~/task.log 2&gt;&amp;1 &amp;</code>，
+        断线也不会被杀，之后用 <code>tail -f ~/task.log</code> 看进度。
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="files">
+  <h2>10. 传文件</h2>
+  <div class="step">
+    <div class="n">1</div>
+    <div>
+      <span class="who lap">电脑</span>
+      <p>已经按 5.5 配好 <code>Host spark</code> 别名后，<strong>不需要再写 <code>-i 密钥路径</code></strong>，scp 会自动读同一份配置：</p>
+<pre><code>## 上传到 Spark 的家目录（注意 spark: 后面直接跟路径，别写 ~/）
+scp ".\报告.pdf" spark:
+
+## 上传到指定目录
+scp ".\报告.pdf" spark:/home/&lt;用户名&gt;/docs/
+
+## 从 Spark 下载到当前文件夹
+scp "spark:结果.csv" .
+
+## 传整个文件夹
+scp -r ".\语料" spark:</code></pre>
+      <div class="err">
+        <strong>两个 Windows 上的小坑：</strong><br />
+        ① 路径含中文或空格时<strong>一定加英文双引号</strong>，否则会被拆成多个参数。<br />
+        ② 目标别写成 <code>spark:~/</code>。某些 shell 下 <code>~</code> 会先被本地展开成你的 Windows 用户目录，导致路径莫名其妙。
+        直接写 <code>spark:</code> 就是对方家目录。
+      </div>
+      <p>习惯图形界面的话，用 <strong>WinSCP</strong> 更省事：协议选 <strong>SFTP</strong>，主机名填 Tailscale IP，用户名填 <code>&lt;用户名&gt;</code>，
+      在「高级 → SSH → 验证」里选中你的私钥文件（WinSCP 可能提示要转换成 <code>.ppk</code>，按它引导点确定即可）。</p>
+      <div class="call w">
+        <strong>大文件别硬传。</strong>模型权重、知识库语料这类几十 GB 的东西，走中继时可能要传一整夜。
+        优先让 Spark 自己从公司<strong>共享存储</strong>或内网源拉取；出差电脑只传几 MB 的配置和文档。
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ide">
+  <h2>11. Cursor / VS Code 远程开发</h2>
+  <ol>
+    <li>本机已能 <code>ssh spark</code>。</li>
+    <li>VS Code：装扩展 <strong>Remote - SSH</strong> → 左下角绿色角 → Connect to Host → 选 <code>spark</code>。</li>
+    <li>Cursor：同样支持 Remote SSH / 打开远程文件夹（以当前版本菜单为准），Host 选你在 config 里写的 <code>spark</code>。</li>
+    <li>第一次会装远程服务端组件，需几分钟；之后打开远程目录即可编辑、跑终端。</li>
+  </ol>
+  <div class="call w">远程 IDE 会占 Spark 一些 CPU/内存。跑大模型时先 <code>nvidia-smi</code> / <code>free -h</code> 看余量，必要时关掉远程 IDE 只用纯 SSH。</div>
+</section>
+
+<section id="company">
+  <h2>12. 公司网与 IT 要注意</h2>
+  <p>结合你们已有的<strong>边界网关 / 万兆交换 / 私有云</strong>，出差远程还要和 IT 对齐这些事：</p>
+  <table>
+    <thead><tr><th>事项</th><th>为什么</th><th>建议</th></tr></thead>
+    <tbody>
+      <tr><td>Tailscale 是否允许</td><td>部分单位禁止第三方组网</td><td>用公司邮箱开 tailnet；或改走公司 VPN + 内网 SSH</td></tr>
+      <tr><td>Spark 网线进办公网哪一段</td><td>VLAN/ACL 可能隔离</td><td>与 AI 一体机、共享存储同可达网段更省事</td></tr>
+      <tr><td>不要占用 4×4090 生产机当「私人跳板」</td><td>职责分离</td><td>出差连 <strong>Spark 试点机</strong>；生产 API 走网关鉴权</td></tr>
+      <tr><td>知识库与模型仓</td><td>笔记本丢失风险</td><td>敏感文件留共享存储；笔记本只留密钥与配置</td></tr>
+      <tr><td>审计</td><td>合规</td><td>企业场景可要求跳板机 + 会话录像；个人试点至少保留操作笔记</td></tr>
+      <tr><td>电源与值班</td><td>出差无法重启</td><td>贴条「勿断电」；容器 <code>--restart unless-stopped</code>；关键服务 systemd enable</td></tr>
+    </tbody>
+  </table>
+  <div class="call">
+    <strong>方案 B 速记（公司 VPN）</strong>
+    笔记本先连公司 VPN → <code>ping &lt;Spark局域网IP&gt;</code> → <code>ssh &lt;用户名&gt;@&lt;局域网IP&gt;</code>。
+    SSH 密钥步骤与第 5 节相同；只是 HostName 改成内网 IP，不必装 Tailscale（若政策禁止）。
+  </div>
+</section>
+
+<section id="secure">
+  <h2>13. 安全清单</h2>
+  <ul class="chk">
+    <li>SSH 优先密钥；口令仅作应急，且足够长</li>
+    <li>私钥有 passphrase；笔记本开磁盘加密（BitLocker）</li>
+    <li>未把 22 / 8080 / 12000 做到公网端口映射</li>
+    <li>Tailscale 管理台开启 Disable key expiry；闲置设备 Remove</li>
+    <li>同事离职立即从 <code>authorized_keys</code> 删其公钥，并从 tailnet 移除设备</li>
+    <li>不在微信传私钥、不把 <code>id_ed25519</code> 同步到公开网盘</li>
+    <li>酒店电脑（非本人笔记本）不要装你的私钥；改用一次性授权或公司跳板</li>
+    <li>NGC / API Key 仍按企业进阶要求保管，不进截图</li>
+  </ul>
+  <h3>可选加固（有余力再做）</h3>
+<pre><code>## 在 Spark 上：禁止密码登录（确认密钥能登上之后再改！）
+## sudo nano /etc/ssh/sshd_config
+## PasswordAuthentication no
+## sudo systemctl restart ssh</code></pre>
+  <div class="err">改错 sshd 且人已在外地 = 锁死。改之前务必留一个已验证的密钥会话，并有同事能物理接触机器。</div>
+</section>
+
+<section id="fix">
+  <h2>14. 故障急救</h2>
+  <table>
+    <thead><tr><th>现象</th><th>可能原因</th><th>怎么处理</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>Connection timed out</code></td>
+        <td>Tailscale 未连接 / Spark 断电断网 / 酒店拦 UDP</td>
+        <td>查托盘 Connected；<code>tailscale status</code>；请同事看 Spark 电源网线；换手机热点试；改公司 VPN</td>
+      </tr>
+      <tr>
+        <td><code>Connection refused</code></td>
+        <td>sshd 没开</td>
+        <td>请同事在 Spark 执行 <code>sudo systemctl start ssh</code></td>
+      </tr>
+      <tr>
+        <td><code>Permission denied (publickey)</code></td>
+        <td>公钥没装上 / 被换行拆断 / 用户名错 / 权限不对</td>
+        <td>核对 <code>whoami</code>；按 5.4 末尾验证 <code>authorized_keys</code>；<code>ssh -v spark</code> 看试了哪把钥匙；确认 <code>~/.ssh</code> 是 700、<code>authorized_keys</code> 是 600</td>
+      </tr>
+      <tr>
+        <td><code>UNPROTECTED PRIVATE KEY FILE</code> / <code>Permissions are too open</code></td>
+        <td>Windows 私钥 ACL 太宽 / macOS 权限太松</td>
+        <td>重做 5.3 的 <code>icacls</code> 两条命令；macOS 执行 <code>chmod 600 ~/.ssh/id_ed25519_spark</code></td>
+      </tr>
+      <tr>
+        <td>公钥明明在文件里，还是登不上</td>
+        <td>用 <code>type | ssh</code> 灌入，混进了 BOM / CRLF 隐形字符</td>
+        <td>删掉那一行重来，改用 5.4 <strong>方法一</strong>或手动粘贴</td>
+      </tr>
+      <tr>
+        <td>配了 config 却不生效，还是要打全 IP</td>
+        <td>文件被记事本存成了 <code>config.txt</code></td>
+        <td><code>ssh -G spark</code> 自检；按 5.5 的 <code>New-Item</code> 重建</td>
+      </tr>
+      <tr>
+        <td>局域网能连，出差就超时</td>
+        <td>ufw 挡了 tailscale0 / 只有一端在线</td>
+        <td>补 4.6 的 <code>sudo ufw allow in on tailscale0</code>；两边都看 <code>tailscale status</code></td>
+      </tr>
+      <tr>
+        <td>能连但极慢、敲字有延迟、传文件龟速</td>
+        <td>打洞失败，绕境外 DERP 中继（国内无官方节点）</td>
+        <td><code>tailscale ping</code> 看是 direct 还是 DERP；<code>tailscale netcheck</code> 看 UDP 是否 true；长期方案改走公司 VPN</td>
+      </tr>
+      <tr>
+        <td>能 SSH，浏览器隧道打不开</td>
+        <td>WebUI 没跑 / 端口填错 / 本地端口被占 / 忘了 -L</td>
+        <td><code>docker ps</code> 看 PORTS 列箭头左边的端口；报 <code>Address already in use</code> 就换 19090；保持 ssh -L 窗口别关</td>
+      </tr>
+      <tr>
+        <td>以前能连，突然要重新登录 Tailscale</td>
+        <td>key expiry</td>
+        <td>管理台 Disable key expiry；有人在场时 <code>sudo tailscale up</code></td>
+      </tr>
+      <tr>
+        <td>SSH 过一会自己断</td>
+        <td>中间 NAT 超时</td>
+        <td>config 里已写 ServerAliveInterval；或用 mosh（可选）</td>
+      </tr>
+      <tr>
+        <td>远程跑任务，一断网就没了</td>
+        <td>没用 tmux</td>
+        <td>第 9 节；下次先 <code>tmux</code> 再跑</td>
+      </tr>
+      <tr>
+        <td><code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></td>
+        <td>Spark 重装过系统，或地址指向了别的机器</td>
+        <td>确认是自己造成的之后：<code>ssh-keygen -R &lt;地址&gt;</code> 再重连。<strong>不是自己改的就先别连，打电话核实</strong></td>
+      </tr>
+      <tr>
+        <td>SSH 能连，但 <code>nvidia-smi</code> 报错</td>
+        <td>驱动异常 / 机器刚重启还没就绪</td>
+        <td>等几分钟重试；<code>dmesg | tail</code> 看有无报错；必要时请同事重启（见第 7 节警告）</td>
+      </tr>
+      <tr>
+        <td>完全失联</td>
+        <td>停电 / 系统挂了 / 网线被拔</td>
+        <td>电话请现场同事：看电源灯、看网口灯、接显示器确认是否进了桌面；必要时按 4.3 的来电自启说明检查。数据以共享存储备份为准</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3>失联时给同事的一段话（可直接转发）</h3>
+  <div class="card">
+    <p>「麻烦帮我看下角落那台小方盒子（NVIDIA DGX Spark）：<br />
+    ① 电源灯亮不亮？不亮就检查插头，重新按一下电源键。<br />
+    ② 后面网口有没有闪灯？没有就把网线拔下重插。<br />
+    ③ 如果接了显示器，看看是不是停在登录界面——是的话不用动，我能连上就行。<br />
+    ④ 都正常但我还连不上的话，帮我在键盘上按 Ctrl+Alt+T 打开黑窗口，
+    输入 <code>sudo tailscale up</code> 回车，把屏幕拍给我。」</p>
+  </div>
+</section>
+
+<section id="cheat">
+  <h2>15. 一页速查卡</h2>
+  <div class="card">
+<pre><code>## —— 出差电脑 ——
+# 1) Tailscale 托盘显示 Connected
+# 2) 连终端
+ssh spark
+# 3) 开网页（另开一个窗口，别关）
+ssh -L 18080:127.0.0.1:8080 spark
+#    浏览器打开 http://127.0.0.1:18080
+
+## —— 已 SSH 进 Spark 之后 ——
+nvidia-smi                        # 看 GPU
+free -h                           # 看内存
+docker ps                         # 看服务和端口
+tmux attach -t work || tmux new -s work   # 进/建长任务会话
+#   离开 tmux 但不杀任务：Ctrl+B 松手，再按 D
+
+## —— 传文件（注意目标不写 ~/）——
+scp ".\file.pdf" spark:
+scp "spark:result.csv" .
+
+## —— 连不上时的三板斧 ——
+tailscale status                  # 两边都在线吗
+tailscale ping &lt;主机名&gt;            # direct 还是 DERP
+ssh -v spark                      # 看卡在哪一步、试了哪把钥匙</code></pre>
+  </div>
+  <p>官方延伸阅读：</p>
+  <ul>
+    <li><a href="https://github.com/NVIDIA/dgx-spark-playbooks/tree/main/nvidia/tailscale" target="_blank" rel="noopener">NVIDIA Playbook：Tailscale</a></li>
+    <li><a href="https://build.nvidia.com/spark/tailscale" target="_blank" rel="noopener">build.nvidia.com/spark · Tailscale</a></li>
+    <li>入门聊天与知识库：<a href="zero-basis-full-guide.html">0基础保姆级</a></li>
+    <li>机房分工：<a href="index.html#campus">总手册 §4.5</a></li>
+  </ul>
+</section>
+
+<footer>
+  本文为出差远程操作补充教程；示意图为 AI 生成，非实机截图。请以公司安全政策为准；禁止将 SSH/WebUI 裸露到公网。
+</footer>
+</main>
+</div>
+</body>
+</html>
