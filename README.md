@@ -4,6 +4,24 @@
 
 **仓库：** https://github.com/YwYAI/dgx-spark-manufacturing-guide
 
+> GitHub Pages 在国内可能打不开。国内访问请用 **阿里云 OSS + CDN**（见下方），或直接双击本地 HTML。
+
+## 国内 CDN（阿里云 OSS）部署
+
+本机准备好阿里云 AccessKey 后，一键上传：
+
+1. 控制台创建 Bucket（公共读），开启静态页面：默认首页 `index.html`
+2. 复制 `deploy/aliyun.env.example` → `deploy/aliyun.env`，填入密钥与 Bucket
+3. 在仓库根目录执行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/deploy-aliyun-oss.ps1
+```
+
+4. （推荐）CDN 控制台添加加速域名，源站选该 OSS Bucket；国内自定义域名需已 ICP 备案
+
+密钥只放在本地 `deploy/aliyun.env`，已加入 `.gitignore`，不要提交到 Git。
+
 ## 你应该先打开哪个？
 
 | 你是谁 | 打开这个 |

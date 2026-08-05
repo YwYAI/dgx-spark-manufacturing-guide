@@ -1,0 +1,6 @@
+# 本地密钥（勿提交）
+deploy/aliyun.env
+tools/ossutil*
+tools/ossutil.exe
+.ossutilconfig
+*.ossutilconfig
